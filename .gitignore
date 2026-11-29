@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets — never commit
+.env
+.env.*
+*.key
+*credentials*.json
+service-account*.json
+
+# Locked final-exam split: kept private until launch (only its hash is committed)
+evals/tasks/final/
+
+# Run outputs (summaries we want to keep are copied into evals/results/ explicitly)
+runs/
+
+# Model weights and large data
+*.gguf
+*.safetensors
+*.bin
+data/raw/

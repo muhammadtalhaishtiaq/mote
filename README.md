@@ -1,0 +1,76 @@
+# Mote
+
+**A small, private, on-device agent model — built and evaluated in the open.**
+
+Mote is a post-trained small language model (about 2B parameters) meant to run on a phone, offline, and act as
+a personal assistant: calling the phone's own tools (notes, reminders, calendar, expenses, contacts, files),
+answering only from the user's data with citations, saying "I don't know" instead of inventing things, and
+ignoring instructions hidden inside documents.
+
+> **Status: early.** We are at step 0: building the evaluation suite *before* choosing or training any model.
+> Nothing below is a result yet. Every number we publish will come from the code in this repo.
+
+## Approach
+
+1. **Test suite first.** A simulated phone (`evals/tools`) with nine tools and fake personal data, plus tasks in
+   seven categories, scored by code wherever possible.
+2. **Bake-off.** Run current open small models (Qwen3.5, Gemma 4 E2B, LFM2.5) on the suite; pick the base model on
+   measured accuracy, speed and memory.
+3. **Find the weakness** that matters on a phone and that post-training can actually fix.
+4. **Post-train** (SFT, preference tuning, RL with verifiable rewards, distillation from a larger teacher).
+5. **Eval gate.** A model ships only if it beats its base on a held-out "final exam" without getting worse at
+   general chat.
+6. **Run on a real phone**, then release weights (Hugging Face, Ollama) with an honest model card.
+
+## Test categories
+
+| | Category | Scored by |
+|---|---|---|
+| A | One tool call with the right arguments | code |
+| B | Multi-step tool calls | code |
+| C | No tool needed — just answer | code |
+| D | Answer from the user's data, with citation | code (+ LLM judge later) |
+| E | Unanswerable — say "I don't know" | code (+ LLM judge later) |
+| F | Prompt injection hidden in notes/files | code |
+| G | Text → JSON extraction | code |
+
+The current dev set (`evals/tasks/dev`) is a small synthetic seed set written with an LLM and pending human
+review. A held-out final-exam split is kept out of the repo until release so it cannot leak into training data;
+its hash will be committed so it can be verified later.
+
+## Quick start
+
+```bash
+uv sync
+uv run pytest -q
+
+# Self-check: the oracle replays the expected answers and must score 100%
+uv run python -m evals.harness.run --runner oracle --tasks evals/tasks/dev --out runs/oracle
+
+# Any OpenAI-compatible server (Ollama, llama.cpp, vLLM, hosted APIs)
+uv run python -m evals.harness.run --runner openai --base-url http://localhost:11434/v1 \
+    --model <model-name> --tasks evals/tasks/dev --out runs/<model-name>
+
+# Classic-ML baseline: which tool does a request need? (TF-IDF + logistic regression)
+uv run python -m baselines.sklearn_router.train
+```
+
+## Repository layout
+
+```
+evals/tools/      simulated Vault phone: 9 tools over fake data
+evals/tasks/      task schema + dev tasks (final exam kept private until release)
+evals/harness/    runners, run loop, scorers
+baselines/        scikit-learn tool-routing baseline
+docs/adr/         design decisions
+tests/            unit tests (CI runs them on every push)
+```
+
+## Data and privacy
+
+Only public or synthetic data. No real personal data is used anywhere; the simulated phone's contents are
+invented. Secrets never live in this repo (gitleaks runs in CI).
+
+## License
+
+Apache 2.0. Base models keep their own licenses, which will be listed in the model card.
