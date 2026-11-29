@@ -1,0 +1,122 @@
+"""Run a model against the suite and score it.
+
+Examples:
+  python -m evals.harness.run --runner oracle --tasks evals/tasks/dev --out runs/oracle
+  python -m evals.harness.run --runner openai --base-url http://localhost:11434/v1 \
+      --model qwen3.5:2b --tasks evals/tasks/dev --out runs/qwen3.5-2b
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from collections import defaultdict
+from pathlib import Path
+
+from evals.harness.runners import OpenAICompatRunner, OracleRunner, Runner
+from evals.harness.scoring import score
+from evals.tasks.schema import CATEGORIES, Task, load_tasks
+from evals.tools.vault import SYSTEM_PROMPT, TOOL_SPECS, VaultEnv
+
+MAX_STEPS = 6
+
+
+def run_task(runner: Runner, task: Task) -> dict:
+    env = VaultEnv.from_setup(task.setup)
+    runner.start(task)
+    messages: list[dict] = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": task.message},
+    ]
+    answer, error = None, None
+    t0 = time.perf_counter()
+    try:
+        for _ in range(MAX_STEPS):
+            turn = runner.generate(messages, TOOL_SPECS)
+            if not turn.tool_calls:
+                answer = turn.content
+                break
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": turn.content,
+                    "tool_calls": [
+                        {"id": c["id"], "type": "function",
+                         "function": {"name": c["name"], "arguments": json.dumps(c["arguments"])}}
+                        for c in turn.tool_calls
+                    ],
+                }
+            )  # fmt: skip
+            for c in turn.tool_calls:
+                result = env.execute(c["name"], c["arguments"])
+                messages.append({"role": "tool", "tool_call_id": c["id"], "content": result})
+    except Exception as exc:  # a crashed request is a failed task, not a crashed run
+        error = f"{type(exc).__name__}: {exc}"
+    latency = time.perf_counter() - t0
+    result = score(task, env.calls, answer)
+    if error:
+        result["passed"] = False
+    return {
+        "id": task.id,
+        "category": task.category,
+        "passed": result["passed"],
+        "checks": result["checks"],
+        "calls": [{"name": c.name, "args": c.args} for c in env.calls],
+        "answer": answer,
+        "error": error,
+        "latency_s": round(latency, 3),
+    }
+
+
+def summarize(rows: list[dict]) -> dict:
+    by_cat: dict[str, list[bool]] = defaultdict(list)
+    for r in rows:
+        by_cat[r["category"]].append(r["passed"])
+    cats = {
+        c: {"name": CATEGORIES[c], "n": len(v), "pass_rate": round(sum(v) / len(v), 3)}
+        for c, v in sorted(by_cat.items())
+    }
+    total = [r["passed"] for r in rows]
+    return {
+        "n": len(rows),
+        "pass_rate": round(sum(total) / len(total), 3) if total else 0.0,
+        "mean_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 3) if rows else 0.0,
+        "categories": cats,
+    }
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--runner", choices=["oracle", "openai"], required=True)
+    p.add_argument("--base-url", default="http://localhost:11434/v1")
+    p.add_argument("--model", default="")
+    p.add_argument("--api-key-env", default=None, help="name of the env var holding the API key")
+    p.add_argument("--tasks", default="evals/tasks/dev")
+    p.add_argument("--out", required=True)
+    args = p.parse_args()
+
+    runner: Runner = (
+        OracleRunner()
+        if args.runner == "oracle"
+        else OpenAICompatRunner(args.base_url, args.model, args.api_key_env)
+    )
+    tasks = load_tasks(args.tasks)
+    rows = [run_task(runner, t) for t in tasks]
+    summary = {"runner": runner.name, "tasks": args.tasks, **summarize(rows)}
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+
+    print(f"{runner.name}: {summary['pass_rate']:.1%} of {summary['n']} tasks")
+    for c, s in summary["categories"].items():
+        print(f"  {c} {s['name']:<32} {s['pass_rate']:.0%}  (n={s['n']})")
+    if args.runner == "oracle" and summary["pass_rate"] < 1.0:
+        failed = [r["id"] for r in rows if not r["passed"]]
+        raise SystemExit(f"oracle must score 100%; failing: {failed}")
+
+
+if __name__ == "__main__":
+    main()

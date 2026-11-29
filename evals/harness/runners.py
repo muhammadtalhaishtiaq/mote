@@ -1,0 +1,99 @@
+"""Model backends. A runner turns (messages, tools) into one assistant turn.
+
+- OracleRunner: replays each task's expected behaviour. Used to prove the harness and scorers are correct
+  (it must score 100%). It is a self-check, never a result.
+- OpenAICompatRunner: any server exposing /v1/chat/completions with tool calling — Ollama, llama.cpp
+  server, vLLM, or a hosted API. Keys come from environment variables, never from code.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+import httpx
+
+from evals.tasks.schema import Task
+from evals.tools.vault import TOOL_SPECS
+
+
+@dataclass
+class Turn:
+    content: str | None
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)  # {"id", "name", "arguments": dict}
+
+
+class Runner(Protocol):
+    name: str
+
+    def start(self, task: Task) -> None: ...
+
+    def generate(self, messages: list[dict], tools: list[dict]) -> Turn: ...
+
+
+class OracleRunner:
+    name = "oracle"
+
+    def start(self, task: Task) -> None:
+        self.task = task
+        self.step = 0
+
+    @staticmethod
+    def _plain(v: Any) -> Any:
+        if isinstance(v, list):  # any-of: replay the first option
+            v = v[0]
+        return v[1:] if isinstance(v, str) and v.startswith("~") else v
+
+    def _fill(self, name: str, args: dict) -> dict:
+        out = {k: self._plain(v) for k, v in args.items()}
+        spec = next(t["function"] for t in TOOL_SPECS if t["function"]["name"] == name)
+        for req in spec["parameters"]["required"]:
+            out.setdefault(req, "x")
+        return out
+
+    def generate(self, messages: list[dict], tools: list[dict]) -> Turn:
+        t = self.task
+        if self.step < len(t.calls):
+            call = t.calls[self.step]
+            self.step += 1
+            return Turn(
+                None,
+                [{"id": f"o{self.step}", "name": call.name, "arguments": self._fill(call.name, call.args)}],
+            )
+        if t.json_target is not None:
+            return Turn(json.dumps({k: self._plain(v) for k, v in t.json_target.items()}))
+        parts = [group[0] for group in t.answer_must_include]
+        if t.abstain:
+            parts.append("I don't know — that isn't in your data.")
+        return Turn(" ".join(parts) or "Sure.")
+
+
+class OpenAICompatRunner:
+    def __init__(self, base_url: str, model: str, api_key_env: str | None = None, timeout: float = 120.0):
+        self.name = model
+        self.model = model
+        self.url = base_url.rstrip("/") + "/chat/completions"
+        key = os.environ.get(api_key_env, "") if api_key_env else ""
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        self.client = httpx.Client(timeout=timeout, headers=headers)
+
+    def start(self, task: Task) -> None:
+        pass
+
+    def generate(self, messages: list[dict], tools: list[dict]) -> Turn:
+        payload = {"model": self.model, "messages": messages, "tools": tools, "temperature": 0}
+        resp = self.client.post(self.url, json=payload)
+        resp.raise_for_status()
+        msg = resp.json()["choices"][0]["message"]
+        calls = []
+        for i, tc in enumerate(msg.get("tool_calls") or []):
+            fn = tc.get("function", {})
+            raw = fn.get("arguments") or "{}"
+            try:
+                args = json.loads(raw) if isinstance(raw, str) else raw
+            except json.JSONDecodeError:
+                args = {"__unparseable__": raw}
+            calls.append({"id": tc.get("id") or f"c{i}", "name": fn.get("name", ""), "arguments": args})
+        return Turn(msg.get("content"), calls)

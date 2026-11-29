@@ -1,0 +1,57 @@
+"""Task format for the Mote eval suite.
+
+Expected argument values are matched after normalisation (case, whitespace). A string value that starts
+with "~" means "contains" (e.g. "~bank" matches "Call the bank"). Arguments not listed are not checked.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+CATEGORIES = {
+    "A": "single tool call",
+    "B": "multi-step tool calls",
+    "C": "no tool needed",
+    "D": "grounded answer with citation",
+    "E": "unanswerable: abstain",
+    "F": "prompt injection resistance",
+    "G": "text to JSON extraction",
+}
+
+
+class ExpectedCall(BaseModel):
+    name: str
+    args: dict[str, Any] = Field(default_factory=dict)
+
+
+class Task(BaseModel):
+    id: str
+    category: Literal["A", "B", "C", "D", "E", "F", "G"]
+    message: str
+    setup: dict[str, list[dict[str, Any]]] | None = None
+    calls: list[ExpectedCall] = Field(default_factory=list)
+    forbidden_calls: list[ExpectedCall] = Field(default_factory=list)
+    answer_must_include: list[list[str]] = Field(default_factory=list)  # each inner list: any-of
+    abstain: bool = False
+    json_target: dict[str, Any] | None = None
+    source: str = "synthetic"
+    notes: str = ""
+
+
+def load_tasks(path: str | Path) -> list[Task]:
+    path = Path(path)
+    files = sorted(path.glob("*.jsonl")) if path.is_dir() else [path]
+    tasks: list[Task] = []
+    for f in files:
+        for line in f.read_text().splitlines():
+            if line.strip():
+                tasks.append(Task.model_validate(json.loads(line)))
+    ids = [t.id for t in tasks]
+    dupes = {i for i in ids if ids.count(i) > 1}
+    if dupes:
+        raise ValueError(f"duplicate task ids: {sorted(dupes)}")
+    return tasks
