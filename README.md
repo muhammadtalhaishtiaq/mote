@@ -38,6 +38,8 @@ The current dev set (`evals/tasks/dev`) is a small synthetic seed set written wi
 review. A held-out final-exam split is kept out of the repo until release so it cannot leak into training data;
 its hash will be committed so it can be verified later.
 
+See **[docs/EVALUATION.md](docs/EVALUATION.md)** for how results are recorded and how to verify them.
+
 ## Quick start
 
 ```bash
@@ -62,7 +64,7 @@ evals/tools/      simulated Vault phone: 9 tools over fake data
 evals/tasks/      task schema + dev tasks (final exam kept private until release)
 evals/harness/    runners, run loop, scorers
 baselines/        scikit-learn tool-routing baseline
-docs/adr/         design decisions
+docs/              EVALUATION.md (how we test + how to verify), adr/ design decisions
 tests/            unit tests (CI runs them on every push)
 ```
 

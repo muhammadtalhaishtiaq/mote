@@ -39,6 +39,8 @@ class Task(BaseModel):
     abstain: bool = False
     json_target: dict[str, Any] | None = None
     source: str = "synthetic"
+    reviewed_by: str | None = None  # set by evals.tasks.review after a human checks the task
+    reviewed_on: str | None = None
     notes: str = ""
 
 

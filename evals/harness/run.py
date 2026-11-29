@@ -9,11 +9,13 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from collections import defaultdict
 from pathlib import Path
 
+from evals.harness.manifest import build_manifest
 from evals.harness.runners import OpenAICompatRunner, OracleRunner, Runner
 from evals.harness.scoring import score
 from evals.tasks.schema import CATEGORIES, Task, load_tasks
@@ -66,6 +68,8 @@ def run_task(runner: Runner, task: Task) -> dict:
         "answer": answer,
         "error": error,
         "latency_s": round(latency, 3),
+        "transcript": messages[1:]
+        + ([{"role": "assistant", "content": answer}] if answer is not None else []),
     }
 
 
@@ -94,6 +98,8 @@ def main() -> None:
     p.add_argument("--api-key-env", default=None, help="name of the env var holding the API key")
     p.add_argument("--tasks", default="evals/tasks/dev")
     p.add_argument("--out", required=True)
+    p.add_argument("--model-file", default=None, help="local weights file (e.g. .gguf) to fingerprint")
+    p.add_argument("--notes", default="", help="free text saved in the manifest, e.g. quantization")
     args = p.parse_args()
 
     runner: Runner = (
@@ -101,14 +107,29 @@ def main() -> None:
         if args.runner == "oracle"
         else OpenAICompatRunner(args.base_url, args.model, args.api_key_env)
     )
+    manifest = build_manifest(
+        runner=args.runner,
+        model=runner.name,
+        base_url=None if args.runner == "oracle" else args.base_url,
+        tasks_path=args.tasks,
+        max_steps=MAX_STEPS,
+        model_file=args.model_file,
+        notes=args.notes,
+    )
     tasks = load_tasks(args.tasks)
     rows = [run_task(runner, t) for t in tasks]
     summary = {"runner": runner.name, "tasks": args.tasks, **summarize(rows)}
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    results_text = "\n".join(json.dumps(r) for r in rows) + "\n"
+    (out / "results.jsonl").write_text(results_text)
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    manifest["outputs"] = {
+        "results_sha256": hashlib.sha256(results_text.encode()).hexdigest(),
+        "pass_rate": summary["pass_rate"],
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
     print(f"{runner.name}: {summary['pass_rate']:.1%} of {summary['n']} tasks")
     for c, s in summary["categories"].items():

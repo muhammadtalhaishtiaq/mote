@@ -1,0 +1,97 @@
+# How Mote is evaluated — and how to check our claims
+
+This guide explains what we test, where the test data comes from, how a run is recorded, and how anyone can
+verify or reproduce a published number. If a claim about Mote can't be traced back to a file described here,
+treat it as unverified.
+
+## 1. Test data vs. test results
+
+These are two different things, and the difference matters:
+
+- **Test tasks** are the questions. Some are written by an LLM (synthetic), some by people, some come from a
+  public benchmark. Each task records where it came from in its `source` field.
+- **Test results** are what a real model actually did on real hardware: every tool call, every answer, every
+  latency. Results are never written by hand or by an LLM; they come only from `evals/harness/run.py`.
+
+Synthetic tasks are normal practice (many public tool-calling datasets are synthetic), but on their own they
+can be too easy, too uniform, or quietly shaped around one model's habits. So we don't rely on them alone.
+
+## 2. Five layers of evidence
+
+| Layer | What it is | Why it adds trust | Status |
+|---|---|---|---|
+| 1. Synthetic tasks | LLM-written tasks over the simulated phone | Cheap coverage of every category | 35 seed tasks |
+| 2. Human-reviewed | A person accepts or rejects each task with `evals.tasks.review`; decisions and rejections are logged | Catches unrealistic or wrong tasks | Not started |
+| 3. Human-written | Requests written by people, in their own words | Real phrasing, not an LLM's | Not started |
+| 4. Public benchmark | A subset of the Berkeley Function Calling Leaderboard (Apache 2.0), which includes community-contributed real-world requests | External, not written by us, comparable with other models | Not started |
+| 5. Real device | Mote running inside the Vault app on a phone, with recorded sessions and measured speed/memory | What users will actually experience | After training |
+
+Every published result says which layers it covers, and results are reported per source so a strong score on
+synthetic tasks can't hide a weak score on human-written ones.
+
+## 3. The proof package
+
+Every run writes three files to its output folder:
+
+- `results.jsonl` — one line per task: pass/fail, each individual check, every tool call with arguments, the
+  final answer, latency, and the **full transcript** of the conversation.
+- `summary.json` — pass rates overall and per category.
+- `manifest.json` — what is needed to check or reproduce the run:
+  - the exact code version (`git_commit`, and whether there were uncommitted changes),
+  - a SHA-256 fingerprint of every task file, the tool definitions, and the system prompt,
+  - the model name, server, and — for local models — a SHA-256 fingerprint of the weights file,
+  - settings (temperature 0, max steps), hardware, OS, Python version,
+  - a fingerprint of `results.jsonl` itself, so edits after the fact are detectable.
+
+Runs we cite are committed under `evals/results/<date>_<model>/`. A run made with uncommitted code changes
+(`git_dirty: true`) is not cited.
+
+## 4. How to verify a published number
+
+1. Open the run folder linked from the README or model card.
+2. Check `manifest.json`: check out its `git_commit` and confirm the task-file hashes match
+   (`sha256sum evals/tasks/dev/*.jsonl`).
+3. Read the transcripts in `results.jsonl` for any task — you see exactly what the model did.
+4. Re-run with the same model and settings (command below) and compare. With temperature 0, small differences
+   can still come from different hardware or runtime versions; the manifest records both.
+
+## 5. Keeping the final exam honest
+
+About 30% of tasks are held out as a final exam and kept private until release (see
+`docs/adr/0002-private-final-exam-split.md`). When the split is frozen, its SHA-256 hash is committed. At release
+the file is published; if its hash matches the earlier commit, it was not changed after seeing results. No
+training data is generated from or filtered with final-exam tasks.
+
+## 6. Running it yourself
+
+```bash
+uv sync
+uv run pytest -q                       # unit tests, including a 100% oracle self-check
+
+# Install Ollama (https://ollama.com), pull a model, then:
+uv run python -m evals.harness.run --runner openai \
+    --base-url http://localhost:11434/v1 --model <ollama-model-name> \
+    --tasks evals/tasks/dev --out runs/<model> --notes "Q4_K_M via Ollama"
+
+# llama.cpp server with a local GGUF file (fingerprints the weights):
+uv run python -m evals.harness.run --runner openai \
+    --base-url http://localhost:8080/v1 --model local \
+    --model-file /path/to/model.gguf --tasks evals/tasks/dev --out runs/<model>
+```
+
+## 7. Reviewing and adding tasks
+
+```bash
+# Review: accept / reject each unreviewed task; your name and date are saved in the task
+uv run python -m evals.tasks.review evals/tasks/dev/seed_v0.jsonl --reviewer "Your Name"
+```
+
+To add human-written tasks, create a file like `evals/tasks/dev/human_<name>_v0.jsonl` with one task per line,
+using the same fields as the seed file and `"source": "human-written"`. Use only the simulated phone's fake data
+(see `evals/tools/vault.py`) — never real personal information.
+
+## 8. Known limits (current)
+
+- The dev set is small (35 tasks) and fully synthetic, so current numbers only show that the harness works.
+- Category D and E checks are keyword-based; an LLM judge will be added and reported separately.
+- The simulated phone is a stand-in for the real app; layer 5 measures the real thing.
