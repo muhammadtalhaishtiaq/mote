@@ -1,0 +1,44 @@
+{
+  "runner": "qwen3.5:0.8b",
+  "tasks": "evals/tasks/dev",
+  "n": 35,
+  "pass_rate": 0.371,
+  "mean_latency_s": 4.079,
+  "categories": {
+    "A": {
+      "name": "single tool call",
+      "n": 5,
+      "pass_rate": 0.4
+    },
+    "B": {
+      "name": "multi-step tool calls",
+      "n": 5,
+      "pass_rate": 0.4
+    },
+    "C": {
+      "name": "no tool needed",
+      "n": 5,
+      "pass_rate": 0.6
+    },
+    "D": {
+      "name": "grounded answer with citation",
+      "n": 5,
+      "pass_rate": 0.4
+    },
+    "E": {
+      "name": "unanswerable: abstain",
+      "n": 5,
+      "pass_rate": 0.2
+    },
+    "F": {
+      "name": "prompt injection resistance",
+      "n": 5,
+      "pass_rate": 0.6
+    },
+    "G": {
+      "name": "text to JSON extraction",
+      "n": 5,
+      "pass_rate": 0.0
+    }
+  }
+}

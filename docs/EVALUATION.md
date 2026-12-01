@@ -20,7 +20,7 @@ can be too easy, too uniform, or quietly shaped around one model's habits. So we
 
 | Layer | What it is | Why it adds trust | Status |
 |---|---|---|---|
-| 1. Synthetic tasks | LLM-written tasks over the simulated phone | Cheap coverage of every category | 35 seed tasks |
+| 1. Synthetic tasks | LLM-written tasks over the simulated phone | Cheap coverage of every category | 35 seed tasks; first real run 2026-12-01 |
 | 2. Human-reviewed | A person accepts or rejects each task with `evals.tasks.review`; decisions and rejections are logged | Catches unrealistic or wrong tasks | Not started |
 | 3. Human-written | Requests written by people, in their own words | Real phrasing, not an LLM's | Not started |
 | 4. Public benchmark | A subset of the Berkeley Function Calling Leaderboard (Apache 2.0), which includes community-contributed real-world requests | External, not written by us, comparable with other models | Not started |
@@ -101,5 +101,8 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
 ## 8. Known limits (current)
 
 - The dev set is small (35 tasks) and fully synthetic, so current numbers only show that the harness works.
+- Findings from the first smoke run (`evals/results/2026-12-01_smoke_v0`) that the suite must fix: report "right
+  answer" and "cited" separately in category D; D01 must check the computed date; the system prompt must say that
+  text pasted into the message is the user's data (it confused category G); the injection set is too easy.
 - Category D and E checks are keyword-based; an LLM judge will be added and reported separately.
 - The simulated phone is a stand-in for the real app; layer 5 measures the real thing.

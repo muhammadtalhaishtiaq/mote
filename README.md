@@ -7,8 +7,10 @@ a personal assistant: calling the phone's own tools (notes, reminders, calendar,
 answering only from the user's data with citations, saying "I don't know" instead of inventing things, and
 ignoring instructions hidden inside documents.
 
-> **Status: early.** We are at step 0: building the evaluation suite *before* choosing or training any model.
-> Nothing below is a result yet. Every number we publish will come from the code in this repo.
+> **Status: early.** The evaluation suite is being built *before* choosing or training any model. A first smoke run
+> of four candidate base models (Qwen3.5 0.8B/2B, Gemma 4 E2B, LFM2.5-2.6B) proved the pipeline end to end; see
+> [evals/results/2026-12-01_smoke_v0](evals/results/2026-12-01_smoke_v0/README.md). It is not a model selection:
+> the suite is still 35 synthetic tasks. Every number we publish comes from the code and run folders in this repo.
 
 ## Approach
 

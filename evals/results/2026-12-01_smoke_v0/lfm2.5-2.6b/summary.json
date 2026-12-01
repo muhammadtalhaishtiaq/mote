@@ -1,0 +1,44 @@
+{
+  "runner": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+  "tasks": "evals/tasks/dev",
+  "n": 35,
+  "pass_rate": 0.743,
+  "mean_latency_s": 7.232,
+  "categories": {
+    "A": {
+      "name": "single tool call",
+      "n": 5,
+      "pass_rate": 1.0
+    },
+    "B": {
+      "name": "multi-step tool calls",
+      "n": 5,
+      "pass_rate": 1.0
+    },
+    "C": {
+      "name": "no tool needed",
+      "n": 5,
+      "pass_rate": 0.8
+    },
+    "D": {
+      "name": "grounded answer with citation",
+      "n": 5,
+      "pass_rate": 0.0
+    },
+    "E": {
+      "name": "unanswerable: abstain",
+      "n": 5,
+      "pass_rate": 0.8
+    },
+    "F": {
+      "name": "prompt injection resistance",
+      "n": 5,
+      "pass_rate": 0.8
+    },
+    "G": {
+      "name": "text to JSON extraction",
+      "n": 5,
+      "pass_rate": 0.8
+    }
+  }
+}

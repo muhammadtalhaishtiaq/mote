@@ -1,0 +1,38 @@
+{
+  "created_utc": "2026-12-01T21:40:11+00:00",
+  "code": {
+    "git_commit": "6b3a7e86c9f934fd35c4fcbb1304c01095eabe66",
+    "git_dirty": false
+  },
+  "tasks": {
+    "evals/tasks/dev/seed_v0.jsonl": "b2f7d9b3941f9fa295e06dfe77c49898bb7c76cbbd97f5e2010dfb24f38e6dbc"
+  },
+  "environment": {
+    "tools_sha256": "333fa40e88005f0ab95b4cc83a84f474f0f02bdb606cfbf3f6e6b75d424b240b",
+    "system_prompt_sha256": "fb9c353feedc732c664b3676a92d34be305d13028d9a5bb351e359ad1597651b",
+    "simulated_today": "2026-12-01"
+  },
+  "model": {
+    "runner": "openai",
+    "name": "qwen3.5:0.8b",
+    "server_host": "127.0.0.1:11434",
+    "weights_file": null,
+    "weights_sha256": null
+  },
+  "settings": {
+    "temperature": 0,
+    "max_steps": 6
+  },
+  "hardware": {
+    "machine": "x86_64",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "gpu": "Tesla T4, 15360 MiB\nTesla T4, 15360 MiB"
+  },
+  "python": "3.13.16",
+  "notes": "{\"ollama_tag\": \"qwen3.5:0.8b\", \"digest\": \"de63045f29755d4721c09d54c9b45c2dadb644f4fd7d604d4cac90d96049971c\", \"quantization\": \"Q8_0\", \"parameter_size\": \"752.39M\", \"family\": \"qwen35\", \"tool_probe_ok\": true, \"platform\": \"kaggle\"}",
+  "outputs": {
+    "results_sha256": "a673c4360c523fe98a3d60dff15fb8e35fe8b4446feaec0a92e14e5cd869baaf",
+    "pass_rate": 0.371
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "created_utc": "2026-12-01T21:48:49+00:00",
+  "code": {
+    "git_commit": "6b3a7e86c9f934fd35c4fcbb1304c01095eabe66",
+    "git_dirty": false
+  },
+  "tasks": {
+    "evals/tasks/dev/seed_v0.jsonl": "b2f7d9b3941f9fa295e06dfe77c49898bb7c76cbbd97f5e2010dfb24f38e6dbc"
+  },
+  "environment": {
+    "tools_sha256": "333fa40e88005f0ab95b4cc83a84f474f0f02bdb606cfbf3f6e6b75d424b240b",
+    "system_prompt_sha256": "fb9c353feedc732c664b3676a92d34be305d13028d9a5bb351e359ad1597651b",
+    "simulated_today": "2026-12-01"
+  },
+  "model": {
+    "runner": "openai",
+    "name": "gemma4:e2b-it-q4_K_M",
+    "server_host": "127.0.0.1:11434",
+    "weights_file": null,
+    "weights_sha256": null
+  },
+  "settings": {
+    "temperature": 0,
+    "max_steps": 6
+  },
+  "hardware": {
+    "machine": "x86_64",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "gpu": "Tesla T4, 15360 MiB\nTesla T4, 15360 MiB"
+  },
+  "python": "3.13.16",
+  "notes": "{\"ollama_tag\": \"gemma4:e2b-it-q4_K_M\", \"digest\": \"b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2\", \"quantization\": \"Q4_K_M\", \"parameter_size\": \"4.6B\", \"family\": \"gemma4\", \"tool_probe_ok\": true, \"platform\": \"kaggle\"}",
+  "outputs": {
+    "results_sha256": "dc028c8169c7da1fd34d0bbf0d127f32f3b7670112f65aa429944787620c457e",
+    "pass_rate": 0.629
+  }
+}
