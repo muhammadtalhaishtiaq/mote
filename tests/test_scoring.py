@@ -48,3 +48,12 @@ def test_abstain_and_json():
     g = Task(id="y", category="G", message="m", json_target={"amount": 63.18, "merchant": "~costco"})
     assert score(g, [], '```json\n{"amount": 63.18, "merchant": "Costco Wholesale"}\n```')["passed"]
     assert extract_json("no json here") is None
+
+
+def test_thinking_is_separated_from_the_answer():
+    from evals.harness.runners import split_thinking
+
+    visible, thoughts = split_thinking("<think>Maybe say I don't know?</think>Your wifi is Maple-5G [n2].")
+    assert visible == "Your wifi is Maple-5G [n2]." and "don't know" in thoughts
+    assert split_thinking("<think>still going") == (None, "still going")
+    assert split_thinking("plain answer") == ("plain answer", None)

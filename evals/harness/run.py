@@ -32,10 +32,13 @@ def run_task(runner: Runner, task: Task) -> dict:
         {"role": "user", "content": task.message},
     ]
     answer, error = None, None
+    reasoning: list[str] = []
     t0 = time.perf_counter()
     try:
         for _ in range(MAX_STEPS):
             turn = runner.generate(messages, TOOL_SPECS)
+            if turn.reasoning:
+                reasoning.append(turn.reasoning)
             if not turn.tool_calls:
                 answer = turn.content
                 break
@@ -68,6 +71,7 @@ def run_task(runner: Runner, task: Task) -> dict:
         "answer": answer,
         "error": error,
         "latency_s": round(latency, 3),
+        "reasoning": reasoning,
         "transcript": messages[1:]
         + ([{"role": "assistant", "content": answer}] if answer is not None else []),
     }

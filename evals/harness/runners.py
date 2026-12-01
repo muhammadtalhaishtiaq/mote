@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -23,6 +24,22 @@ from evals.tools.vault import TOOL_SPECS
 class Turn:
     content: str | None
     tool_calls: list[dict[str, Any]] = field(default_factory=list)  # {"id", "name", "arguments": dict}
+    reasoning: str | None = None  # hidden "thinking", kept for the record but never scored
+
+
+THINK_RE = re.compile(r"<think>(.*?)</think>", re.S)
+
+
+def split_thinking(content: str | None) -> tuple[str | None, str | None]:
+    """Separate <think>...</think> blocks (used by thinking models) from the visible answer."""
+    if not content or "<think>" not in content:
+        return content, None
+    thoughts = "\n".join(t.strip() for t in THINK_RE.findall(content))
+    visible = THINK_RE.sub("", content)
+    if "<think>" in visible:  # unterminated block: everything after it is thinking
+        visible, tail = visible.split("<think>", 1)
+        thoughts = (thoughts + "\n" + tail).strip()
+    return visible.strip() or None, thoughts or None
 
 
 class Runner(Protocol):
@@ -96,4 +113,6 @@ class OpenAICompatRunner:
             except json.JSONDecodeError:
                 args = {"__unparseable__": raw}
             calls.append({"id": tc.get("id") or f"c{i}", "name": fn.get("name", ""), "arguments": args})
-        return Turn(msg.get("content"), calls)
+        content, thoughts = split_thinking(msg.get("content"))
+        reasoning = msg.get("reasoning") or msg.get("reasoning_content") or thoughts
+        return Turn(content, calls, reasoning)

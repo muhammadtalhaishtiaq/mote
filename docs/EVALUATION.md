@@ -64,6 +64,14 @@ training data is generated from or filtered with final-exam tasks.
 
 ## 6. Running it yourself
 
+**No local install (recommended): Kaggle.** Open `notebooks/kaggle_bakeoff.ipynb` on kaggle.com, set the
+accelerator to a GPU and turn internet on, then Run all. It installs Ollama inside the notebook's machine, pulls
+each candidate, checks that tool calling works at all (a one-question probe, recorded in the manifest, so a
+broken chat template is not mistaken for a weak model), runs the suite, and zips every proof package. Thinking
+models' hidden reasoning is stored separately and never scored.
+
+**Locally:**
+
 ```bash
 uv sync
 uv run pytest -q                       # unit tests, including a 100% oracle self-check
