@@ -36,6 +36,7 @@ class Task(BaseModel):
     calls: list[ExpectedCall] = Field(default_factory=list)
     forbidden_calls: list[ExpectedCall] = Field(default_factory=list)
     answer_must_include: list[list[str]] = Field(default_factory=list)  # each inner list: any-of
+    citations: list[str] = Field(default_factory=list)  # any-of source ids the answer must cite, e.g. ["n3"]
     abstain: bool = False
     json_target: dict[str, Any] | None = None
     source: str = "synthetic"

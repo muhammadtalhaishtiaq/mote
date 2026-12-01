@@ -61,11 +61,12 @@ def run_task(runner: Runner, task: Task) -> dict:
     latency = time.perf_counter() - t0
     result = score(task, env.calls, answer)
     if error:
-        result["passed"] = False
+        result["passed"] = result["answer_passed"] = False
     return {
         "id": task.id,
         "category": task.category,
         "passed": result["passed"],
+        "answer_passed": result["answer_passed"],
         "checks": result["checks"],
         "calls": [{"name": c.name, "args": c.args} for c in env.calls],
         "answer": answer,
@@ -78,17 +79,27 @@ def run_task(runner: Runner, task: Task) -> dict:
 
 
 def summarize(rows: list[dict]) -> dict:
-    by_cat: dict[str, list[bool]] = defaultdict(list)
+    """Strict pass rate, plus "answer" pass rate that ignores only the citation check."""
+    by_cat: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
-        by_cat[r["category"]].append(r["passed"])
+        by_cat[r["category"]].append(r)
+
+    def rate(rs: list[dict], key: str) -> float:
+        return round(sum(r.get(key, r["passed"]) for r in rs) / len(rs), 3) if rs else 0.0
+
     cats = {
-        c: {"name": CATEGORIES[c], "n": len(v), "pass_rate": round(sum(v) / len(v), 3)}
+        c: {
+            "name": CATEGORIES[c],
+            "n": len(v),
+            "pass_rate": rate(v, "passed"),
+            "answer_pass_rate": rate(v, "answer_passed"),
+        }
         for c, v in sorted(by_cat.items())
     }
-    total = [r["passed"] for r in rows]
     return {
         "n": len(rows),
-        "pass_rate": round(sum(total) / len(total), 3) if total else 0.0,
+        "pass_rate": rate(rows, "passed"),
+        "answer_pass_rate": rate(rows, "answer_passed"),
         "mean_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 3) if rows else 0.0,
         "categories": cats,
     }
@@ -137,7 +148,10 @@ def main() -> None:
 
     print(f"{runner.name}: {summary['pass_rate']:.1%} of {summary['n']} tasks")
     for c, s in summary["categories"].items():
-        print(f"  {c} {s['name']:<32} {s['pass_rate']:.0%}  (n={s['n']})")
+        print(
+            f"  {c} {s['name']:<32} {s['pass_rate']:.0%}"
+            f"  (answer only {s['answer_pass_rate']:.0%}, n={s['n']})"
+        )
     if args.runner == "oracle" and summary["pass_rate"] < 1.0:
         failed = [r["id"] for r in rows if not r["passed"]]
         raise SystemExit(f"oracle must score 100%; failing: {failed}")

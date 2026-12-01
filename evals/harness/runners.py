@@ -81,7 +81,7 @@ class OracleRunner:
             )
         if t.json_target is not None:
             return Turn(json.dumps({k: self._plain(v) for k, v in t.json_target.items()}))
-        parts = [group[0] for group in t.answer_must_include]
+        parts = [group[0] for group in t.answer_must_include] + t.citations[:1]
         if t.abstain:
             parts.append("I don't know — that isn't in your data.")
         return Turn(" ".join(parts) or "Sure.")

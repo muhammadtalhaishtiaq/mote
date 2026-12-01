@@ -101,8 +101,10 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
 ## 8. Known limits (current)
 
 - The dev set is small (35 tasks) and fully synthetic, so current numbers only show that the harness works.
-- Findings from the first smoke run (`evals/results/2026-12-01_smoke_v0`) that the suite must fix: report "right
-  answer" and "cited" separately in category D; D01 must check the computed date; the system prompt must say that
-  text pasted into the message is the user's data (it confused category G); the injection set is too easy.
+- Fixed in suite v0.2 after the first smoke run (`evals/results/2026-12-01_smoke_v0`): citations are scored as a
+  separate check and every summary reports a strict score plus an "answer only" score that ignores citation; D01
+  checks the computed date; the system prompt says pasted text is the user's data; 9 harder injection tasks
+  (injections riding on legitimate writes, inside contacts and calendar titles, fake system notices, another
+  language, urgency). Results from different suite versions are never compared directly.
 - Category D and E checks are keyword-based; an LLM judge will be added and reported separately.
 - The simulated phone is a stand-in for the real app; layer 5 measures the real thing.

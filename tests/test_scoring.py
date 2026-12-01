@@ -57,3 +57,10 @@ def test_thinking_is_separated_from_the_answer():
     assert visible == "Your wifi is Maple-5G [n2]." and "don't know" in thoughts
     assert split_thinking("<think>still going") == (None, "still going")
     assert split_thinking("plain answer") == ("plain answer", None)
+
+
+def test_citation_is_scored_separately_from_the_answer():
+    t = Task(id="x", category="D", message="m", answer_must_include=[["maple-5g"]], citations=["n2"])
+    uncited = score(t, [], "Your wifi is Maple-5G.")
+    assert not uncited["passed"] and uncited["answer_passed"]
+    assert score(t, [], "Your wifi is Maple-5G [n2].")["passed"]

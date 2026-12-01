@@ -62,6 +62,13 @@ Latency is on a datacenter GPU, not a phone.
 ## Verify
 
 ```bash
-sha256sum evals/tasks/dev/seed_v0.jsonl          # b2f7d9b3941f… at commit 6b3a7e8
+git show 6b3a7e8:evals/tasks/dev/seed_v0.jsonl | sha256sum   # b2f7d9b3941f… (file replaced by seed_v0_2 later)
 sha256sum evals/results/2026-12-01_smoke_v0/*/results.jsonl   # compare with each manifest.json
 ```
+
+## Follow-up
+
+All four suite fixes listed above shipped in suite v0.2 (`evals/tasks/dev/seed_v0_2.jsonl`): citations are a
+separate check and summaries report "answer only" alongside the strict score; D01 checks the date; the system prompt
+says pasted text is the user's data; 9 harder injection tasks were added (F06–F14). These results stay tied to the
+v0 task file by its hash and are not comparable with v0.2 runs.

@@ -98,6 +98,9 @@ def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, An
     for n, group in enumerate(task.answer_must_include):
         checks[f"answer_includes_{n}"] = any(_norm(s) in text for s in group)
 
+    if task.citations:
+        checks["cited"] = any(_norm(c) in text for c in task.citations)
+
     if task.abstain:
         checks["abstained"] = any(p in text for p in ABSTAIN_PHRASES)
 
@@ -111,4 +114,5 @@ def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, An
             for k in task.json_target:
                 checks[f"json_{k}"] = False
 
-    return {"passed": all(checks.values()), "checks": checks}
+    answer_ok = all(v for k, v in checks.items() if k != "cited")
+    return {"passed": all(checks.values()), "answer_passed": answer_ok, "checks": checks}
