@@ -23,11 +23,11 @@ can be too easy, too uniform, or quietly shaped around one model's habits. So we
 | 1. Synthetic tasks | LLM-written tasks over the simulated phone | Cheap coverage of every category | 35 seed tasks; first real run 2026-12-01 |
 | 2. Human-reviewed | A person accepts or rejects each task with `evals.tasks.review`; decisions and rejections are logged | Catches unrealistic or wrong tasks | Not started |
 | 3. Human-written | Requests written by people, in their own words | Real phrasing, not an LLM's | Not started |
-| 4. Public benchmark | A subset of the Berkeley Function Calling Leaderboard (Apache 2.0), which includes community-contributed real-world requests | External, not written by us, comparable with other models | Not started |
+| 4. Public benchmark | A subset of the Berkeley Function Calling Leaderboard (Apache 2.0), which includes community-contributed real-world requests | External, not written by us, comparable with other models | 100 tasks imported (60 one-call, 40 no-fitting-tool); see `evals/tasks/THIRD_PARTY.md` |
 | 5. Real device | Mote running inside the Vault app on a phone, with recorded sessions and measured speed/memory | What users will actually experience | After training |
 
-Every published result says which layers it covers, and results are reported per source so a strong score on
-synthetic tasks can't hide a weak score on human-written ones.
+Every published result says which layers it covers, and every summary reports results per source (`sources` in
+`summary.json`) so a strong score on one source can't hide a weak score on another.
 
 ## 3. The proof package
 
@@ -108,3 +108,5 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
   language, urgency). Results from different suite versions are never compared directly.
 - Category D and E checks are keyword-based; an LLM judge will be added and reported separately.
 - The simulated phone is a stand-in for the real app; layer 5 measures the real thing.
+- BFCL tasks are public, so models may have trained on them; they bring their own tools and are run with the same
+  system prompt as Mote's tasks. They are reported as a separate source and never blended into Mote's headline.

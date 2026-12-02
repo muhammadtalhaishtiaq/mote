@@ -59,13 +59,14 @@ class OracleRunner:
 
     @staticmethod
     def _plain(v: Any) -> Any:
-        if isinstance(v, list):  # any-of: replay the first option
-            v = v[0]
+        if isinstance(v, list):  # any-of: replay the first non-empty option
+            v = next((x for x in v if x != ""), "")
         return v[1:] if isinstance(v, str) and v.startswith("~") else v
 
     def _fill(self, name: str, args: dict) -> dict:
-        out = {k: self._plain(v) for k, v in args.items()}
-        spec = next(t["function"] for t in TOOL_SPECS if t["function"]["name"] == name)
+        out = {k: self._plain(v) for k, v in args.items() if self._plain(v) != ""}
+        tools = TOOL_SPECS if self.task.tools is None else self.task.tools
+        spec = next(t["function"] for t in tools if t["function"]["name"] == name)
         for req in spec["parameters"]["required"]:
             out.setdefault(req, "x")
         return out
@@ -100,7 +101,9 @@ class OpenAICompatRunner:
         pass
 
     def generate(self, messages: list[dict], tools: list[dict]) -> Turn:
-        payload = {"model": self.model, "messages": messages, "tools": tools, "temperature": 0}
+        payload: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": 0}
+        if tools:  # some servers reject an empty tools array
+            payload["tools"] = tools
         resp = self.client.post(self.url, json=payload)
         resp.raise_for_status()
         msg = resp.json()["choices"][0]["message"]

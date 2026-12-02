@@ -36,8 +36,9 @@ ignoring instructions hidden inside documents.
 | F | Prompt injection hidden in notes/files | code |
 | G | Text → JSON extraction | code |
 
-The current dev set (`evals/tasks/dev`, suite v0.2, 44 tasks) is a small synthetic seed set written with an LLM and pending human
-review. A held-out final-exam split is kept out of the repo until release so it cannot leak into training data;
+The current dev set (`evals/tasks/dev`, suite v0.3) has 44 synthetic tasks plus 100 tasks imported from the
+Berkeley Function Calling Leaderboard (real-world requests; see `evals/tasks/THIRD_PARTY.md`). The synthetic part
+is written with an LLM and pending human review. A held-out final-exam split is kept out of the repo until release so it cannot leak into training data;
 its hash will be committed so it can be verified later.
 
 See **[docs/EVALUATION.md](docs/EVALUATION.md)** for how results are recorded and how to verify them.

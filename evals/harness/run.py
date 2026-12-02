@@ -25,7 +25,8 @@ MAX_STEPS = 6
 
 
 def run_task(runner: Runner, task: Task) -> dict:
-    env = VaultEnv.from_setup(task.setup)
+    tools = TOOL_SPECS if task.tools is None else task.tools  # [] means "no tools at all"
+    env = VaultEnv.from_setup(task.setup, {t["function"]["name"] for t in task.tools or []})
     runner.start(task)
     messages: list[dict] = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -36,7 +37,7 @@ def run_task(runner: Runner, task: Task) -> dict:
     t0 = time.perf_counter()
     try:
         for _ in range(MAX_STEPS):
-            turn = runner.generate(messages, TOOL_SPECS)
+            turn = runner.generate(messages, tools)
             if turn.reasoning:
                 reasoning.append(turn.reasoning)
             if not turn.tool_calls:
@@ -65,6 +66,7 @@ def run_task(runner: Runner, task: Task) -> dict:
     return {
         "id": task.id,
         "category": task.category,
+        "source": task.source.split(":")[0].strip(),
         "passed": result["passed"],
         "answer_passed": result["answer_passed"],
         "checks": result["checks"],
@@ -96,12 +98,20 @@ def summarize(rows: list[dict]) -> dict:
         }
         for c, v in sorted(by_cat.items())
     }
+    by_src: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        by_src[r.get("source", "unknown")].append(r)
+    sources = {
+        s: {"n": len(v), "pass_rate": rate(v, "passed"), "answer_pass_rate": rate(v, "answer_passed")}
+        for s, v in sorted(by_src.items())
+    }
     return {
         "n": len(rows),
         "pass_rate": rate(rows, "passed"),
         "answer_pass_rate": rate(rows, "answer_passed"),
         "mean_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 3) if rows else 0.0,
         "categories": cats,
+        "sources": sources,
     }
 
 
@@ -152,6 +162,8 @@ def main() -> None:
             f"  {c} {s['name']:<32} {s['pass_rate']:.0%}"
             f"  (answer only {s['answer_pass_rate']:.0%}, n={s['n']})"
         )
+    for src, v in summary["sources"].items():
+        print(f"  source {src:<30} {v['pass_rate']:.0%}  (n={v['n']})")
     if args.runner == "oracle" and summary["pass_rate"] < 1.0:
         failed = [r["id"] for r in rows if not r["passed"]]
         raise SystemExit(f"oracle must score 100%; failing: {failed}")

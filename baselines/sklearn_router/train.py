@@ -39,7 +39,9 @@ def main() -> None:
     p.add_argument("--out", default="runs/sklearn_router")
     args = p.parse_args()
 
-    tasks = load_tasks(args.tasks)
+    # The router predicts among the fixed Vault tools, so tasks that bring their own tools
+    # (public benchmarks) are excluded here.
+    tasks = [t for t in load_tasks(args.tasks) if t.tools is None]
     texts = [t.message for t in tasks]
     y = [label(t) for t in tasks]
     pred = cross_val_predict(build_model(), texts, y, cv=LeaveOneOut())

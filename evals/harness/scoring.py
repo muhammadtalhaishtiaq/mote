@@ -45,7 +45,14 @@ def value_matches(expected: Any, actual: Any) -> bool:
 def call_matches(expected: ExpectedCall, actual: ToolCall) -> bool:
     if expected.name != actual.name:
         return False
-    return all(k in actual.args and value_matches(v, actual.args[k]) for k, v in expected.args.items())
+    for k, v in expected.args.items():
+        if k not in actual.args:
+            if isinstance(v, list) and "" in v:  # optional argument, omitted
+                continue
+            return False
+        if not value_matches(v, actual.args[k]):
+            return False
+    return True
 
 
 def match_in_order(expected: list[ExpectedCall], actual: list[ToolCall]) -> tuple[bool, set[int]]:

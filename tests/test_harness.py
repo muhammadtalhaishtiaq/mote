@@ -8,7 +8,11 @@ DEV = "evals/tasks/dev"
 def test_dev_tasks_load_and_cover_every_category():
     tasks = load_tasks(DEV)
     assert {t.category for t in tasks} == set(CATEGORIES)
-    assert all(t.source.startswith("synthetic") for t in tasks)
+    # every task states where it came from; imported tasks name their dataset, license and commit
+    assert all(t.source.startswith(("synthetic", "bfcl-v4")) for t in tasks)
+    assert all(
+        "Apache-2.0" in t.source and "gorilla@" in t.source for t in tasks if t.source.startswith("bfcl")
+    )
 
 
 def test_oracle_scores_100_percent():
@@ -49,3 +53,47 @@ def test_every_run_records_a_transcript_and_manifest(tmp_path):
     assert manifest["outputs"]["pass_rate"] == 1.0
     first = json.loads((out / "results.jsonl").read_text().splitlines()[0])
     assert first["transcript"][0]["role"] == "user"
+
+
+def test_task_specific_tools_and_optional_arguments():
+    from evals.harness.scoring import score
+    from evals.tasks.schema import ExpectedCall, Task
+    from evals.tools.vault import ToolCall
+
+    weather = {
+        "type": "function",
+        "function": {
+            "name": "get_weather",
+            "description": "",
+            "parameters": {
+                "type": "object",
+                "properties": {"city": {"type": "string"}},
+                "required": ["city"],
+            },
+        },
+    }
+    t = Task(
+        id="x",
+        category="A",
+        message="Weather in Paris?",
+        tools=[weather],
+        calls=[ExpectedCall(name="get_weather", args={"city": ["Paris"], "unit": ["", "celsius"]})],
+    )
+    assert score(t, [ToolCall("get_weather", {"city": "paris"})], "ok")["passed"]  # optional unit omitted
+    assert not score(t, [ToolCall("get_weather", {"city": "Rome"})], "ok")["passed"]
+    row = run_task(OracleRunner(), t)
+    assert row["passed"] and row["calls"][0]["name"] == "get_weather"
+
+
+def test_empty_tool_list_means_no_tools():
+    seen = {}
+
+    class Spy(SilentRunner):
+        def generate(self, messages, tools):
+            seen["tools"] = tools
+            return Turn("No tool for that.")
+
+    from evals.tasks.schema import Task
+
+    run_task(Spy(), Task(id="x", category="C", message="hi", tools=[]))
+    assert seen["tools"] == []

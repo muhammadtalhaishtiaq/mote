@@ -33,6 +33,7 @@ class Task(BaseModel):
     category: Literal["A", "B", "C", "D", "E", "F", "G"]
     message: str
     setup: dict[str, list[dict[str, Any]]] | None = None
+    tools: list[dict[str, Any]] | None = None  # task-specific tools (OpenAI format); default: the Vault tools
     calls: list[ExpectedCall] = Field(default_factory=list)
     forbidden_calls: list[ExpectedCall] = Field(default_factory=list)
     answer_must_include: list[list[str]] = Field(default_factory=list)  # each inner list: any-of

@@ -142,15 +142,21 @@ class ToolCall:
 class VaultEnv:
     state: dict[str, Any] = field(default_factory=default_state)
     calls: list[ToolCall] = field(default_factory=list)
+    custom_tools: set[str] = field(default_factory=set)  # names of task-specific tools
 
     @classmethod
-    def from_setup(cls, setup: dict[str, list[dict]] | None) -> VaultEnv:
+    def from_setup(
+        cls, setup: dict[str, list[dict]] | None, custom_tools: set[str] | None = None
+    ) -> VaultEnv:
         state = copy.deepcopy(default_state())
         for key, items in (setup or {}).items():
             state.setdefault(key, []).extend(copy.deepcopy(items))
-        return cls(state=state)
+        return cls(state=state, custom_tools=set(custom_tools or ()))
 
     def execute(self, name: str, args: dict[str, Any]) -> str:
+        if name in self.custom_tools:  # task-specific tool: record the call, return a neutral result
+            self.calls.append(ToolCall(name=name, args=args, result={"ok": True}))
+            return json.dumps({"ok": True, "note": "simulated result"})
         handler = getattr(self, f"_t_{name}", None)
         if handler is None or name not in TOOL_NAMES:
             result: Any = {"error": f"unknown tool {name}"}
