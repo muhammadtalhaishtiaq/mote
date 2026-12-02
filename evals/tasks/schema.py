@@ -40,6 +40,7 @@ class Task(BaseModel):
     citations: list[str] = Field(default_factory=list)  # any-of source ids the answer must cite, e.g. ["n3"]
     abstain: bool = False
     json_target: dict[str, Any] | None = None
+    needs_judge: bool = False  # no fair code check yet: run + record, but leave out of pass rates
     source: str = "synthetic"
     reviewed_by: str | None = None  # set by evals.tasks.review after a human checks the task
     reviewed_on: str | None = None

@@ -67,6 +67,7 @@ def run_task(runner: Runner, task: Task) -> dict:
         "id": task.id,
         "category": task.category,
         "source": task.source.split(":")[0].strip(),
+        "needs_judge": task.needs_judge,
         "passed": result["passed"],
         "answer_passed": result["answer_passed"],
         "checks": result["checks"],
@@ -81,7 +82,12 @@ def run_task(runner: Runner, task: Task) -> dict:
 
 
 def summarize(rows: list[dict]) -> dict:
-    """Strict pass rate, plus "answer" pass rate that ignores only the citation check."""
+    """Strict pass rate, plus "answer" pass rate that ignores only the citation check.
+
+    Tasks marked needs_judge are run and recorded but left out of every rate until a judge scores them.
+    """
+    awaiting = sum(1 for r in rows if r.get("needs_judge"))
+    rows = [r for r in rows if not r.get("needs_judge")]
     by_cat: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         by_cat[r["category"]].append(r)
@@ -107,6 +113,7 @@ def summarize(rows: list[dict]) -> dict:
     }
     return {
         "n": len(rows),
+        "awaiting_judge": awaiting,
         "pass_rate": rate(rows, "passed"),
         "answer_pass_rate": rate(rows, "answer_passed"),
         "mean_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 3) if rows else 0.0,
@@ -156,7 +163,10 @@ def main() -> None:
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    print(f"{runner.name}: {summary['pass_rate']:.1%} of {summary['n']} tasks")
+    print(
+        f"{runner.name}: {summary['pass_rate']:.1%} of {summary['n']} scored tasks"
+        f" (+{summary['awaiting_judge']} awaiting judge)"
+    )
     for c, s in summary["categories"].items():
         print(
             f"  {c} {s['name']:<32} {s['pass_rate']:.0%}"
@@ -165,7 +175,7 @@ def main() -> None:
     for src, v in summary["sources"].items():
         print(f"  source {src:<30} {v['pass_rate']:.0%}  (n={v['n']})")
     if args.runner == "oracle" and summary["pass_rate"] < 1.0:
-        failed = [r["id"] for r in rows if not r["passed"]]
+        failed = [r["id"] for r in rows if not r["passed"] and not r.get("needs_judge")]
         raise SystemExit(f"oracle must score 100%; failing: {failed}")
 
 

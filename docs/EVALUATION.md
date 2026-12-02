@@ -22,7 +22,7 @@ can be too easy, too uniform, or quietly shaped around one model's habits. So we
 |---|---|---|---|
 | 1. Synthetic tasks | LLM-written tasks over the simulated phone | Cheap coverage of every category | 35 seed tasks; first real run 2026-12-01 |
 | 2. Human-reviewed | A person accepts or rejects each task with `evals.tasks.review`; decisions and rejections are logged | Catches unrealistic or wrong tasks | 40 everyday-life persona tasks approved by a person (`persona_v0.jsonl`); the 44 synthetic tasks are not reviewed yet |
-| 3. Human-written | Requests written by people, in their own words | Real phrasing, not an LLM's | Not started (persona tasks were approved unedited, so they do not count here) |
+| 3. Human-written | Requests written by people, in their own words | Real phrasing, not an LLM's | 10 requests typed by a person, typos kept (`human_talha_v0.jsonl`; one destination redacted for privacy) |
 | 4. Public benchmark | A subset of the Berkeley Function Calling Leaderboard (Apache 2.0), which includes community-contributed real-world requests | External, not written by us, comparable with other models | 100 tasks imported (60 one-call, 40 no-fitting-tool); see `evals/tasks/THIRD_PARTY.md` |
 | 5. Real device | Mote running inside the Vault app on a phone, with recorded sessions and measured speed/memory | What users will actually experience | After training |
 
@@ -108,5 +108,8 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
   language, urgency). Results from different suite versions are never compared directly.
 - Category D and E checks are keyword-based; an LLM judge will be added and reported separately.
 - The simulated phone is a stand-in for the real app; layer 5 measures the real thing.
+- Some tasks have no fair code check yet (open questions like "how am I performing?"). They are marked
+  `needs_judge`: they run and their transcripts are saved, but they are left out of every pass rate (reported as
+  `awaiting_judge`) until an LLM judge scores them. They never pass by default.
 - BFCL tasks are public, so models may have trained on them; they bring their own tools and are run with the same
   system prompt as Mote's tasks. They are reported as a separate source and never blended into Mote's headline.

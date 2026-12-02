@@ -9,7 +9,7 @@ def test_dev_tasks_load_and_cover_every_category():
     tasks = load_tasks(DEV)
     assert {t.category for t in tasks} == set(CATEGORIES)
     # every task states where it came from; imported tasks name their dataset, license and commit
-    assert all(t.source.startswith(("synthetic", "persona", "bfcl-v4")) for t in tasks)
+    assert all(t.source.startswith(("synthetic", "persona", "human-written", "bfcl-v4")) for t in tasks)
     assert all("approved" in t.source for t in tasks if t.source.startswith("persona"))
     assert all(
         "Apache-2.0" in t.source and "gorilla@" in t.source for t in tasks if t.source.startswith("bfcl")
@@ -98,3 +98,12 @@ def test_empty_tool_list_means_no_tools():
 
     run_task(Spy(), Task(id="x", category="C", message="hi", tools=[]))
     assert seen["tools"] == []
+
+
+def test_needs_judge_tasks_are_recorded_but_not_scored():
+    rows = [
+        {"category": "C", "passed": False, "answer_passed": False, "latency_s": 1, "needs_judge": True},
+        {"category": "C", "passed": True, "answer_passed": True, "latency_s": 1, "needs_judge": False},
+    ]
+    s = summarize(rows)
+    assert s["pass_rate"] == 1.0 and s["n"] == 1 and s["awaiting_judge"] == 1
