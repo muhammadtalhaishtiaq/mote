@@ -73,14 +73,20 @@ def extract_json(text: str | None) -> Any:
     if not text:
         return None
     fenced = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
-    candidate = fenced.group(1) if fenced else text
-    start, end = candidate.find("{"), candidate.rfind("}")
-    if start == -1 or end == -1:
-        return None
+    candidate = (fenced.group(1) if fenced else text).strip()
     try:
-        return json.loads(candidate[start : end + 1])
+        return json.loads(candidate)
     except json.JSONDecodeError:
-        return None
+        pass
+    # otherwise take the outermost object or array embedded in prose
+    for open_, close in (("{", "}"), ("[", "]")):
+        start, end = candidate.find(open_), candidate.rfind(close)
+        if start != -1 and end > start:
+            try:
+                return json.loads(candidate[start : end + 1])
+            except json.JSONDecodeError:
+                continue
+    return None
 
 
 def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, Any]:
@@ -113,7 +119,8 @@ def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, An
 
     if task.json_target is not None:
         got = extract_json(answer)
-        checks["valid_json"] = isinstance(got, dict)
+        # an empty target means "any valid JSON" (object or array); keys are only checked on objects
+        checks["valid_json"] = got is not None if not task.json_target else isinstance(got, dict)
         if isinstance(got, dict):
             for k, v in task.json_target.items():
                 checks[f"json_{k}"] = k in got and value_matches(v, got[k])

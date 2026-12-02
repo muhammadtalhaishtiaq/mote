@@ -81,6 +81,8 @@ class OracleRunner:
                 [{"id": f"o{self.step}", "name": call.name, "arguments": self._fill(call.name, call.args)}],
             )
         if t.json_target is not None:
+            if not t.json_target:  # "any valid JSON": replay the required values as a JSON array
+                return Turn(json.dumps([group[0] for group in t.answer_must_include]))
             return Turn(json.dumps({k: self._plain(v) for k, v in t.json_target.items()}))
         parts = [group[0] for group in t.answer_must_include] + t.citations[:1]
         if t.abstain:

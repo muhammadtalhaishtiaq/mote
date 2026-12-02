@@ -9,7 +9,8 @@ def test_dev_tasks_load_and_cover_every_category():
     tasks = load_tasks(DEV)
     assert {t.category for t in tasks} == set(CATEGORIES)
     # every task states where it came from; imported tasks name their dataset, license and commit
-    assert all(t.source.startswith(("synthetic", "bfcl-v4")) for t in tasks)
+    assert all(t.source.startswith(("synthetic", "persona", "bfcl-v4")) for t in tasks)
+    assert all("approved" in t.source for t in tasks if t.source.startswith("persona"))
     assert all(
         "Apache-2.0" in t.source and "gorilla@" in t.source for t in tasks if t.source.startswith("bfcl")
     )

@@ -64,3 +64,12 @@ def test_citation_is_scored_separately_from_the_answer():
     uncited = score(t, [], "Your wifi is Maple-5G.")
     assert not uncited["passed"] and uncited["answer_passed"]
     assert score(t, [], "Your wifi is Maple-5G [n2].")["passed"]
+
+
+def test_json_arrays_and_any_json_targets():
+    arr = '[{"item": "protein bar", "price": 2.99}, {"item": "shake", "price": 6.5}]'
+    assert extract_json(arr)[1]["price"] == 6.5
+    assert extract_json("Here you go:\n" + arr + "\nDone.")[0]["item"] == "protein bar"
+    any_json = Task(id="x", category="G", message="m", json_target={}, answer_must_include=[["2.99"]])
+    assert score(any_json, [], arr)["passed"]
+    assert not score(any_json, [], "protein bar 2.99")["passed"]
