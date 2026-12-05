@@ -33,6 +33,8 @@ finish() {
 }
 
 echo "=== mote bake-off VM start $(date -u +%FT%TZ) run=$RUN_NAME dest=$DEST"
+# Copy the log (and any results) every 2 minutes from the start, so `status` shows setup progress too.
+(while sleep 120; do upload; done) &
 
 # Deep Learning VM images install the NVIDIA driver on first boot; wait for it (up to ~20 min).
 for _ in $(seq 1 60); do nvidia-smi >/dev/null 2>&1 && break; sleep 20; done
@@ -57,7 +59,6 @@ uv sync --no-dev -q || finish "uv sync failed"
 
 # Resume: bring back models that finished before a preemption.
 gcloud storage rsync -r "$DEST" "$OUT" --quiet >/dev/null 2>&1 || true
-(while sleep 120; do upload; done) &
 
 uv run python -m evals.bakeoff --out "$OUT" --platform "$PLATFORM"
 finish "bake-off done"

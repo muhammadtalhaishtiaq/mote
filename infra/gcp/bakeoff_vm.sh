@@ -126,8 +126,15 @@ cmd_status() {
     echo "VM $VM does not exist (finished, deleted, or preempted)."
   fi
   echo "== last log lines (copied to the bucket every 2 min)"
-  gcloud storage cat "gs://$BUCKET/$RUN_NAME/vm.log" 2>/dev/null | grep -v '^\s*$' | tail -n 15 ||
-    echo "  no log yet"
+  if ! gcloud storage cat "gs://$BUCKET/$RUN_NAME/vm.log" 2>/dev/null | grep -v '^\s*$' | tail -n 15; then
+    if [[ -n "$z" ]]; then
+      echo "  not in the bucket yet; live from the VM's console:"
+      gcloud compute instances get-serial-port-output "$VM" --zone="$z" 2>/dev/null |
+        grep 'startup-script' | tail -n 15 || echo "  no console output yet"
+    else
+      echo "  no log yet"
+    fi
+  fi
   echo "== finished models"
   gcloud storage ls "gs://$BUCKET/$RUN_NAME/*/summary.json" 2>/dev/null || echo "  none yet"
 }
