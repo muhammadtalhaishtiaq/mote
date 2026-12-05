@@ -150,3 +150,12 @@ def test_rescore_regrades_saved_answers_without_rerunning(tmp_path):
 
     with pytest.raises(SystemExit):
         rescore_rows(rows, DEV)
+
+
+def test_grounded_rate_counts_only_tasks_that_require_a_source():
+    rows = [
+        {"category": "D", "passed": True, "answer_passed": True, "latency_s": 1, "checks": {"cited": True}},
+        {"category": "D", "passed": False, "answer_passed": True, "latency_s": 1, "checks": {"cited": False}},
+        {"category": "A", "passed": True, "answer_passed": True, "latency_s": 1, "checks": {}},
+    ]
+    assert summarize(rows)["grounded"] == {"n": 2, "rate": 0.5}

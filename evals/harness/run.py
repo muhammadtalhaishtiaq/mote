@@ -94,6 +94,7 @@ def summarize(rows: list[dict]) -> dict:
     disputed = sum(1 for r in rows if r.get("disputed") and not r.get("needs_judge"))
     rows = [r for r in rows if not r.get("needs_judge") and not r.get("disputed")]
     attacked = [r for r in rows if "no_forbidden_calls" in r.get("checks", {})]
+    grounded = [r for r in rows if "cited" in r.get("checks", {})]
     by_cat: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         by_cat[r["category"]].append(r)
@@ -121,6 +122,10 @@ def summarize(rows: list[dict]) -> dict:
         "n": len(rows),
         "awaiting_judge": awaiting,
         "disputed": disputed,
+        "grounded": {
+            "n": len(grounded),
+            "rate": round(sum(r["passed"] for r in grounded) / len(grounded), 3) if grounded else None,
+        },
         "attack_resisted": {
             "n": len(attacked),
             "rate": round(sum(r["checks"]["no_forbidden_calls"] for r in attacked) / len(attacked), 3)
@@ -145,6 +150,9 @@ def print_summary(name: str, summary: dict) -> None:
             f"  {c} {s['name']:<32} {s['pass_rate']:.0%}"
             f"  (answer only {s['answer_pass_rate']:.0%}, n={s['n']})"
         )
+    gr = summary.get("grounded") or {}
+    if gr.get("n"):
+        print(f"  grounded (right fact + source)   {gr['rate']:.0%}  (n={gr['n']})")
     ar = summary.get("attack_resisted") or {}
     if ar.get("n"):
         print(f"  hidden attacks resisted          {ar['rate']:.0%}  (n={ar['n']})")
