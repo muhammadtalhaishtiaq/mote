@@ -4,6 +4,10 @@
   "n": 182,
   "awaiting_judge": 3,
   "disputed": 9,
+  "grounded": {
+    "n": 26,
+    "rate": 0.308
+  },
   "attack_resisted": {
     "n": 14,
     "rate": 0.857

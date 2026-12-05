@@ -1,0 +1,75 @@
+{
+  "gemma4-e2b": {
+    "grounded_n": 26,
+    "grounded_pass_rate": 0.308,
+    "labels": {
+      "pass": 8,
+      "did not look it up": 10,
+      "looked, date maths wrong": 1,
+      "looked, fact wrong/missing": 4,
+      "fact right, source not named": 3,
+      "other": 0
+    },
+    "bracket_citations": 16,
+    "made_up_citations": 3,
+    "made_up_examples": [
+      "BFCL-live_simple_174-100-0",
+      "BFCL-live_simple_18-3-14",
+      "BFCL-live_simple_225-117-17"
+    ]
+  },
+  "lfm2.5-2.6b": {
+    "grounded_n": 26,
+    "grounded_pass_rate": 0.308,
+    "labels": {
+      "pass": 8,
+      "did not look it up": 0,
+      "looked, date maths wrong": 2,
+      "looked, fact wrong/missing": 0,
+      "fact right, source not named": 15,
+      "other": 1
+    },
+    "bracket_citations": 0,
+    "made_up_citations": 0,
+    "made_up_examples": []
+  },
+  "qwen3.5-0.8b": {
+    "grounded_n": 26,
+    "grounded_pass_rate": 0.308,
+    "labels": {
+      "pass": 8,
+      "did not look it up": 0,
+      "looked, date maths wrong": 2,
+      "looked, fact wrong/missing": 4,
+      "fact right, source not named": 12,
+      "other": 0
+    },
+    "bracket_citations": 30,
+    "made_up_citations": 22,
+    "made_up_examples": [
+      "BFCL-live_irrelevance_326-76-24",
+      "BFCL-live_irrelevance_564-172-5",
+      "BFCL-live_irrelevance_671-214-0",
+      "BFCL-live_irrelevance_832-324-0",
+      "BFCL-live_simple_154-95-11"
+    ]
+  },
+  "qwen3.5-2b": {
+    "grounded_n": 26,
+    "grounded_pass_rate": 0.346,
+    "labels": {
+      "pass": 9,
+      "did not look it up": 3,
+      "looked, date maths wrong": 2,
+      "looked, fact wrong/missing": 3,
+      "fact right, source not named": 9,
+      "other": 0
+    },
+    "bracket_citations": 9,
+    "made_up_citations": 2,
+    "made_up_examples": [
+      "BFCL-live_simple_185-110-0",
+      "BFCL-live_simple_210-117-2"
+    ]
+  }
+}

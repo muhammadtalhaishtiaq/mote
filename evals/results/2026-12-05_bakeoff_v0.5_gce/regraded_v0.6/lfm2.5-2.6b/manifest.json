@@ -1,7 +1,7 @@
 {
-  "created_utc": "2026-12-05T21:36:35+00:00",
+  "created_utc": "2026-12-05T21:49:14+00:00",
   "code": {
-    "git_commit": "43474509f9ecc730be698ab2608d0b0558a2e881",
+    "git_commit": "f2475bd92c9dcc371dd0c290e604f6a2e9dc627c",
     "git_dirty": true
   },
   "tasks": {
@@ -35,7 +35,7 @@
   "python": "3.12.3",
   "notes": "{\"ollama_tag\": \"hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M\", \"digest\": \"26d07caa2ddb76ed45e54f71deb656b7ff5b9c8978feabfa84407d69022c9198\", \"quantization\": \"Q4_K_M\", \"parameter_size\": \"2.7B\", \"family\": \"lfm2\", \"tool_probe_ok\": true, \"platform\": \"gce-spot-t4\"}",
   "rescored_from": {
-    "run_dir": "/tmp/gce_run/bakeoff_2026-12-05_gce_t4/lfm2.5-2.6b",
+    "run_dir": "evals/results/2026-12-05_bakeoff_v0.5_gce/lfm2.5-2.6b",
     "original_manifest_sha256": "3f95c232ded8c810986466dc3253a2f3b748731dc3852c06b2e583b140c98c7d",
     "original_results_sha256": "c57556bf8c709821b63ae5ab2703ee2db7c21439e853dfd58234b821088b9f10",
     "original_code": {

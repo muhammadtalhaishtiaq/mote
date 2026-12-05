@@ -1,7 +1,7 @@
 {
-  "created_utc": "2026-12-05T21:36:34+00:00",
+  "created_utc": "2026-12-05T21:49:14+00:00",
   "code": {
-    "git_commit": "43474509f9ecc730be698ab2608d0b0558a2e881",
+    "git_commit": "f2475bd92c9dcc371dd0c290e604f6a2e9dc627c",
     "git_dirty": true
   },
   "tasks": {
@@ -35,7 +35,7 @@
   "python": "3.12.3",
   "notes": "{\"ollama_tag\": \"qwen3.5:2b-q4_K_M\", \"digest\": \"1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7\", \"quantization\": \"Q4_K_M\", \"parameter_size\": \"1.9B\", \"family\": \"qwen35\", \"tool_probe_ok\": true, \"platform\": \"gce-spot-t4\"}",
   "rescored_from": {
-    "run_dir": "/tmp/gce_run/bakeoff_2026-12-05_gce_t4/qwen3.5-2b",
+    "run_dir": "evals/results/2026-12-05_bakeoff_v0.5_gce/qwen3.5-2b",
     "original_manifest_sha256": "fa686c5d760181cd7775b11f67bf3a2779f7e25ab289350164e9cfcf13251d5e",
     "original_results_sha256": "85de4317f50fb2d9661e9cefe24c96ef51614bb826a66e9465805430f533fdfb",
     "original_code": {

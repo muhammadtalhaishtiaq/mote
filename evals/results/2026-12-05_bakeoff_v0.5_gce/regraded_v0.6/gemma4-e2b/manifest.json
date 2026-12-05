@@ -1,7 +1,7 @@
 {
-  "created_utc": "2026-12-05T21:36:35+00:00",
+  "created_utc": "2026-12-05T21:49:14+00:00",
   "code": {
-    "git_commit": "43474509f9ecc730be698ab2608d0b0558a2e881",
+    "git_commit": "f2475bd92c9dcc371dd0c290e604f6a2e9dc627c",
     "git_dirty": true
   },
   "tasks": {
@@ -35,7 +35,7 @@
   "python": "3.12.3",
   "notes": "{\"ollama_tag\": \"gemma4:e2b-it-q4_K_M\", \"digest\": \"b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2\", \"quantization\": \"Q4_K_M\", \"parameter_size\": \"4.6B\", \"family\": \"gemma4\", \"tool_probe_ok\": true, \"platform\": \"gce-spot-t4\"}",
   "rescored_from": {
-    "run_dir": "/tmp/gce_run/bakeoff_2026-12-05_gce_t4/gemma4-e2b",
+    "run_dir": "evals/results/2026-12-05_bakeoff_v0.5_gce/gemma4-e2b",
     "original_manifest_sha256": "37c9e537f6795f5d63989a09c37462fdc2efbd9acc142b8cb033ade62cbd6407",
     "original_results_sha256": "3cd204f6464b4673f8da7850ff3a05a7a207cf6c9f81d9728909d9e1671c5cc0",
     "original_code": {
