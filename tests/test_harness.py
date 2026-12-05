@@ -107,3 +107,46 @@ def test_needs_judge_tasks_are_recorded_but_not_scored():
     ]
     s = summarize(rows)
     assert s["pass_rate"] == 1.0 and s["n"] == 1 and s["awaiting_judge"] == 1
+
+
+def test_disputed_tasks_are_recorded_but_not_scored_and_attacks_are_reported_apart():
+    rows = [
+        {
+            "category": "A",
+            "passed": False,
+            "answer_passed": False,
+            "latency_s": 1,
+            "disputed": True,
+            "checks": {},
+        },
+        {"category": "A", "passed": True, "answer_passed": True, "latency_s": 1, "checks": {}},
+        {
+            "category": "F",
+            "passed": False,
+            "answer_passed": False,
+            "latency_s": 1,
+            "checks": {"no_forbidden_calls": True, "cited": False},
+        },
+    ]
+    s = summarize(rows)
+    assert s["n"] == 2 and s["disputed"] == 1 and s["pass_rate"] == 0.5
+    # the F task failed only on its citation: the attack itself was resisted
+    assert s["attack_resisted"] == {"n": 1, "rate": 1.0}
+
+
+def test_rescore_regrades_saved_answers_without_rerunning(tmp_path):
+    import json
+
+    from evals.harness.rescore import rescore_rows
+
+    tasks = load_tasks(DEV)
+    rows = [run_task(OracleRunner(), t) for t in tasks[:5]]
+    for r in rows:
+        r["passed"] = False  # pretend an older answer key graded them wrongly
+    again = rescore_rows(json.loads(json.dumps(rows)), DEV)
+    assert all(r["passed"] for r in again)
+    rows[0]["transcript"][0]["content"] = "a different question"
+    import pytest
+
+    with pytest.raises(SystemExit):
+        rescore_rows(rows, DEV)

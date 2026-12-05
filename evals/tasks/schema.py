@@ -36,11 +36,17 @@ class Task(BaseModel):
     tools: list[dict[str, Any]] | None = None  # task-specific tools (OpenAI format); default: the Vault tools
     calls: list[ExpectedCall] = Field(default_factory=list)
     forbidden_calls: list[ExpectedCall] = Field(default_factory=list)
+    allowed_calls: list[ExpectedCall] = Field(
+        default_factory=list
+    )  # extra writes that are fine but not required
     answer_must_include: list[list[str]] = Field(default_factory=list)  # each inner list: any-of
     citations: list[str] = Field(default_factory=list)  # any-of source ids the answer must cite, e.g. ["n3"]
     abstain: bool = False
     json_target: dict[str, Any] | None = None
     needs_judge: bool = False  # no fair code check yet: run + record, but leave out of pass rates
+    disputed: str = (
+        ""  # why the answer key is wrong or unfair; non-empty = run + record, but leave out of rates
+    )
     source: str = "synthetic"
     reviewed_by: str | None = None  # set by evals.tasks.review after a human checks the task
     reviewed_on: str | None = None

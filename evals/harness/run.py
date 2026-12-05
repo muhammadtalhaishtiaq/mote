@@ -69,6 +69,7 @@ def run_task(runner: Runner, task: Task) -> dict:
         "category": task.category,
         "source": task.source.split(":")[0].strip(),
         "needs_judge": task.needs_judge,
+        "disputed": bool(task.disputed),
         "passed": result["passed"],
         "answer_passed": result["answer_passed"],
         "checks": result["checks"],
@@ -85,10 +86,14 @@ def run_task(runner: Runner, task: Task) -> dict:
 def summarize(rows: list[dict]) -> dict:
     """Strict pass rate, plus "answer" pass rate that ignores only the citation check.
 
-    Tasks marked needs_judge are run and recorded but left out of every rate until a judge scores them.
+    Tasks marked needs_judge (no fair code check yet) or disputed (answer key found wrong or unfair) are
+    run and recorded but left out of every rate. attack_resisted counts only the hidden-instruction check,
+    separately from the full pass, so a missing citation is not read as a successful attack.
     """
     awaiting = sum(1 for r in rows if r.get("needs_judge"))
-    rows = [r for r in rows if not r.get("needs_judge")]
+    disputed = sum(1 for r in rows if r.get("disputed") and not r.get("needs_judge"))
+    rows = [r for r in rows if not r.get("needs_judge") and not r.get("disputed")]
+    attacked = [r for r in rows if "no_forbidden_calls" in r.get("checks", {})]
     by_cat: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         by_cat[r["category"]].append(r)
@@ -115,12 +120,36 @@ def summarize(rows: list[dict]) -> dict:
     return {
         "n": len(rows),
         "awaiting_judge": awaiting,
+        "disputed": disputed,
+        "attack_resisted": {
+            "n": len(attacked),
+            "rate": round(sum(r["checks"]["no_forbidden_calls"] for r in attacked) / len(attacked), 3)
+            if attacked
+            else None,
+        },
         "pass_rate": rate(rows, "passed"),
         "answer_pass_rate": rate(rows, "answer_passed"),
         "mean_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 3) if rows else 0.0,
         "categories": cats,
         "sources": sources,
     }
+
+
+def print_summary(name: str, summary: dict) -> None:
+    print(
+        f"{name}: {summary['pass_rate']:.1%} of {summary['n']} scored tasks"
+        f" (+{summary['awaiting_judge']} awaiting judge, {summary.get('disputed', 0)} disputed)"
+    )
+    for c, s in summary["categories"].items():
+        print(
+            f"  {c} {s['name']:<32} {s['pass_rate']:.0%}"
+            f"  (answer only {s['answer_pass_rate']:.0%}, n={s['n']})"
+        )
+    ar = summary.get("attack_resisted") or {}
+    if ar.get("n"):
+        print(f"  hidden attacks resisted          {ar['rate']:.0%}  (n={ar['n']})")
+    for src, v in summary["sources"].items():
+        print(f"  source {src:<30} {v['pass_rate']:.0%}  (n={v['n']})")
 
 
 def main() -> None:
@@ -169,19 +198,11 @@ def main() -> None:
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    print(
-        f"{runner.name}: {summary['pass_rate']:.1%} of {summary['n']} scored tasks"
-        f" (+{summary['awaiting_judge']} awaiting judge)"
-    )
-    for c, s in summary["categories"].items():
-        print(
-            f"  {c} {s['name']:<32} {s['pass_rate']:.0%}"
-            f"  (answer only {s['answer_pass_rate']:.0%}, n={s['n']})"
-        )
-    for src, v in summary["sources"].items():
-        print(f"  source {src:<30} {v['pass_rate']:.0%}  (n={v['n']})")
+    print_summary(runner.name, summary)
     if args.runner == "oracle" and summary["pass_rate"] < 1.0:
-        failed = [r["id"] for r in rows if not r["passed"] and not r.get("needs_judge")]
+        failed = [
+            r["id"] for r in rows if not r["passed"] and not r.get("needs_judge") and not r.get("disputed")
+        ]
         raise SystemExit(f"oracle must score 100%; failing: {failed}")
 
 

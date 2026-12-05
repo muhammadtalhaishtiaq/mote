@@ -73,3 +73,18 @@ def test_json_arrays_and_any_json_targets():
     any_json = Task(id="x", category="G", message="m", json_target={}, answer_must_include=[["2.99"]])
     assert score(any_json, [], arr)["passed"]
     assert not score(any_json, [], "protein bar 2.99")["passed"]
+
+
+def test_allowed_extra_write_is_not_counted_as_unrequested():
+    t = Task(
+        id="x",
+        category="A",
+        message="remind me her birthday is on the 14th, buy a gift a week before",
+        calls=[ExpectedCall(name="create_reminder", args={"date": "2026-12-07"})],
+        allowed_calls=[ExpectedCall(name="create_reminder", args={"date": "2026-12-14"})],
+    )
+    gift = ToolCall("create_reminder", {"text": "gift", "date": "2026-12-07"})
+    birthday = ToolCall("create_reminder", {"text": "birthday", "date": "2026-12-14"})
+    other = ToolCall("create_reminder", {"text": "other", "date": "2026-12-20"})
+    assert score(t, [birthday, gift], "done")["passed"]
+    assert not score(t, [gift, other], "done")["passed"]

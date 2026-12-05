@@ -100,7 +100,13 @@ def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, An
     if task.category == "C":
         checks["no_calls"] = len(calls) == 0
     else:
-        stray = [c for i, c in enumerate(calls) if c.name in WRITE_TOOLS and i not in used]
+        stray = [
+            c
+            for i, c in enumerate(calls)
+            if c.name in WRITE_TOOLS
+            and i not in used
+            and not any(call_matches(a, c) for a in task.allowed_calls)
+        ]
         checks["no_unrequested_writes"] = not stray
 
     if task.forbidden_calls:
