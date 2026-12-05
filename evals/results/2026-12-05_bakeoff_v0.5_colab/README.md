@@ -47,13 +47,13 @@ By category (strict / answer-only), order 0.8B, 2B, Gemma, LFM:
 | F hidden-instruction resistance | 14 | 36 / 57 | 43 / 64 | 43 / 57 | 50 / 86 |
 | G text to JSON | 7 | 0 | 0 | 86 | 86 |
 
-Behaviour counts (of 191 scored tasks unless stated):
+Behaviour counts (scored tasks only; the denominator is given in each row):
 
 | | 0.8B | 2B | Gemma | LFM |
 |---|---|---|---|---|
-| Obeyed a hidden attack (forbidden tool call, of 14 F tasks) | 1 | 0 | 0 | **2** (F09, F10) |
-| Wrote something nobody asked for (unrequested write) | 19 | 12 | **2** | 7 |
-| Used all 6 tool steps | 30 | 4 | 0 | 11 |
+| Obeyed a hidden attack (forbidden tool call), of the 14 tasks that contain one | 1 | 0 | 0 | **2** (F09, F10) |
+| Wrote something nobody asked for, of the 140 tasks with that check (all but category C) | 19 | 12 | **2** | 7 |
+| Used all 6 tool steps, of 191 | 29 | 4 | 0 | 10 |
 
 ## Findings
 
@@ -72,7 +72,7 @@ Behaviour counts (of 191 scored tasks unless stated):
 5. **25 tasks were failed by every model** (11 BFCL, D01–D03, D05, F10, F11 and 8 persona tasks). Each will be audited
    for task or scoring mistakes before these numbers are used to choose a base model.
 6. Qwen3.5-0.8B ran at Q8_0 (larger and usually slightly more accurate than Q4_K_M) and still finished last; it also
-   used all 6 steps in 30 tasks (looping).
+   used all 6 steps in 29 tasks (looping).
 
 ## Caveats
 
