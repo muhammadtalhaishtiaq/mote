@@ -101,5 +101,6 @@ PY
 `2bf72053d3d735ffdaa5caf76a51a1c22e1f783003eaf3795000000d4efb3666`. The downloaded run archive
 (`bakeoff_2026-12-05.zip`) had SHA-256 `6ca2a2d9430d3bbdbb98debfa6b364127880aea7871791e4c6f8bae09d6bb8cd`.
 
-Exploratory charts made in Colab: `notebooks/colab_charts_gemini.ipynb` (see its caveats). A Google Cloud T4 run of the
+Charts made by Gemini in Colab: `notebooks/colab_charts_gemini.ipynb`. Use its corrected v2 section (numbers
+verified against these files; two caption errors are listed at the top of that notebook). A Google Cloud T4 run of the
 same suite is in progress to check that results reproduce on different hardware.
