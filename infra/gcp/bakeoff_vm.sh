@@ -5,6 +5,7 @@
 #   bash infra/gcp/bakeoff_vm.sh check    # APIs, bucket, service account, GPU quota (no VM, ~no cost)
 #   bash infra/gcp/bakeoff_vm.sh start    # create the Spot VM; it runs the suite and deletes itself
 #   bash infra/gcp/bakeoff_vm.sh status   # is the VM alive + last lines of its log
+#   bash infra/gcp/bakeoff_vm.sh follow   # live log, new lines every ~20 s (Ctrl+C stops watching, not the VM)
 #   bash infra/gcp/bakeoff_vm.sh fetch    # copy results from Cloud Storage and download a zip
 #   bash infra/gcp/bakeoff_vm.sh stop     # delete the VM now (results already copied are kept)
 #
@@ -139,6 +140,23 @@ cmd_status() {
   gcloud storage ls "gs://$BUCKET/$RUN_NAME/*/summary.json" 2>/dev/null || echo "  none yet"
 }
 
+cmd_follow() {
+  local z start=0 next out err
+  z=$(zone_of_vm)
+  [[ -n "$z" ]] || { echo "No VM named $VM (finished or deleted). Try: bash $0 status"; return 0; }
+  err=$(mktemp)
+  echo "Following $VM in $z. Ctrl+C stops watching; the VM keeps running."
+  while gcloud compute instances describe "$VM" --zone="$z" >/dev/null 2>&1; do
+    out=$(gcloud compute instances get-serial-port-output "$VM" --zone="$z" --start="$start" 2>"$err") || true
+    printf '%s\n' "$out" | grep 'startup-script' | sed 's/.*startup-script: //' || true
+    next=$(grep -o -- '--start=[0-9]*' "$err" | head -1 | cut -d= -f2 || true)
+    [[ -n "$next" ]] && start=$next
+    sleep 20
+  done
+  rm -f "$err"
+  echo "VM is gone (finished, deleted, or preempted). Next: bash $0 status, then bash $0 fetch"
+}
+
 cmd_fetch() {
   rm -rf "${HOME:?}/${RUN_NAME:?}" && mkdir -p "$HOME/$RUN_NAME"
   gcloud storage rsync -r "gs://$BUCKET/$RUN_NAME" "$HOME/$RUN_NAME"
@@ -158,7 +176,8 @@ case "${1:-}" in
   check) cmd_check ;;
   start) cmd_start ;;
   status) cmd_status ;;
+  follow) cmd_follow ;;
   fetch) cmd_fetch ;;
   stop) cmd_stop ;;
-  *) sed -n '2,13p' "$0"; exit 1 ;;
+  *) sed -n '2,14p' "$0"; exit 1 ;;
 esac

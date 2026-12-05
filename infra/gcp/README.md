@@ -9,6 +9,7 @@ git clone https://github.com/muhammadtalhaishtiaq/mote && cd mote
 bash infra/gcp/bakeoff_vm.sh check     # once: APIs, results bucket, VM service account, GPU quota
 bash infra/gcp/bakeoff_vm.sh start     # creates the VM; it runs everything and deletes itself
 bash infra/gcp/bakeoff_vm.sh status    # any time: VM state, last log lines, finished models
+bash infra/gcp/bakeoff_vm.sh follow    # live log; Ctrl+C stops watching, not the VM
 bash infra/gcp/bakeoff_vm.sh fetch     # when done: zip of all results, downloaded to your computer
 ```
 
