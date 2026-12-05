@@ -70,7 +70,7 @@ evals/harness/    runners, run loop, scorers
 baselines/        scikit-learn tool-routing baseline
 docs/              EVALUATION.md (how we test + how to verify), adr/ design decisions
 tests/            unit tests (CI runs them on every push)
-notebooks/        Kaggle notebooks: run the bake-off on a free GPU; review tasks in the browser
+notebooks/        Kaggle + Colab notebooks: run the bake-off on a free GPU; review tasks in the browser
 ```
 
 ## Data and privacy

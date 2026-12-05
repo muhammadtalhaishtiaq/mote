@@ -68,7 +68,13 @@ training data is generated from or filtered with final-exam tasks.
 accelerator to a GPU and turn internet on, then Run all. It installs Ollama inside the notebook's machine, pulls
 each candidate, checks that tool calling works at all (a one-question probe, recorded in the manifest, so a
 broken chat template is not mistaken for a weak model), runs the suite, and zips every proof package. Thinking
-models' hidden reasoning is stored separately and never scored.
+models' hidden reasoning is stored separately and never scored. Use Save Version (Save & Run All), so Kaggle
+keeps the output.
+
+**No local install: Google Colab.** `notebooks/colab_bakeoff.ipynb` does the same on Colab's T4 GPU and saves to
+Google Drive after every model; rerunning with the same run name skips finished models. Both notebooks call one
+script, `python -m evals.bakeoff`, so every platform runs identical steps; it also works on any machine with an
+NVIDIA GPU and Ollama (`--platform` is recorded in each manifest).
 
 **Locally:**
 
