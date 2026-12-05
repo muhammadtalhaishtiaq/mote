@@ -124,8 +124,8 @@ PY
 (`bakeoff_2026-12-05.zip`) had SHA-256 `6ca2a2d9430d3bbdbb98debfa6b364127880aea7871791e4c6f8bae09d6bb8cd`.
 
 Official charts (regenerated from these files by `python -m evals.charts`): `charts/`. A second run on Google Cloud
-reproduced every answer exactly: `evals/results/2026-12-05_bakeoff_v0.5_gce`. Original archives are attached to the
-GitHub release `runs-2026-12-05`.
+reproduced every answer exactly: `evals/results/2026-12-05_bakeoff_v0.5_gce`. Original archives are in
+`evals/results/archives/`.
 
 Charts made by Gemini in Colab: `notebooks/colab_charts_gemini.ipynb`. Use its corrected v2 section (numbers
 verified against these files; two caption errors are listed at the top of that notebook). A Google Cloud T4 run of the

@@ -43,4 +43,4 @@ Made by `uv run --group charts python -m evals.charts` from `regraded_v0.6/` (se
 Per model: `manifest.json`, `results.jsonl` (all transcripts), `summary.json`. `vm.log.gz` is the VM's log; the
 uncompressed log's SHA-256 is `acb8b398419b8954ae5286c8a8a02cba15d817b9c1de72fc87e0c9a13e900419`. The downloaded
 archive `bakeoff_2026-12-05_gce_t4.zip` had SHA-256 `d8a3deb566aa153ba00fc66b869559b76ae84f72842484ef4a2c3b10c4e4e147`;
-the original archives are attached to the GitHub release `runs-2026-12-05`.
+the original archives are in `evals/results/archives/`.
