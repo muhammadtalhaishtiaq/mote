@@ -1,6 +1,6 @@
 """Human review of tasks, one at a time. Every decision is written back into the task file.
 
-  python -m evals.tasks.review evals/tasks/dev/seed_v0.jsonl --reviewer "Your Name"
+  python -m evals.tasks.review evals/tasks/dev/seed_v0_2.jsonl --reviewer "Your Name"
 
 For each unreviewed task: [a]ccept, [r]eject (removed, reason logged), [s]kip, [q]uit.
 Rejections are appended to evals/tasks/review_log.jsonl so nothing disappears silently.

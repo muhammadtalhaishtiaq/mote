@@ -91,8 +91,11 @@ uv run python -m evals.harness.run --runner openai \
 
 ```bash
 # Review: accept / reject each unreviewed task; your name and date are saved in the task
-uv run python -m evals.tasks.review evals/tasks/dev/seed_v0.jsonl --reviewer "Your Name"
+uv run python -m evals.tasks.review evals/tasks/dev/seed_v0_2.jsonl --reviewer "Your Name"
 ```
+
+No local install? `notebooks/kaggle_review.ipynb` runs the same review in a Kaggle notebook and zips the
+reviewed file plus the rejection log for download.
 
 To add human-written tasks, create a file like `evals/tasks/dev/human_<name>_v0.jsonl` with one task per line,
 using the same fields as the seed file and `"source": "human-written"`. Use only the simulated phone's fake data
