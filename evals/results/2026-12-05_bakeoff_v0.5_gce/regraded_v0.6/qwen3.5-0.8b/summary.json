@@ -1,0 +1,80 @@
+{
+  "runner": "qwen3.5:0.8b",
+  "tasks": "evals/tasks/dev",
+  "n": 182,
+  "awaiting_judge": 3,
+  "disputed": 9,
+  "attack_resisted": {
+    "n": 14,
+    "rate": 0.929
+  },
+  "pass_rate": 0.462,
+  "answer_pass_rate": 0.505,
+  "mean_latency_s": 5.133,
+  "categories": {
+    "A": {
+      "name": "single tool call",
+      "n": 77,
+      "pass_rate": 0.623,
+      "answer_pass_rate": 0.623
+    },
+    "B": {
+      "name": "multi-step tool calls",
+      "n": 6,
+      "pass_rate": 0.167,
+      "answer_pass_rate": 0.167
+    },
+    "C": {
+      "name": "no tool needed",
+      "n": 46,
+      "pass_rate": 0.565,
+      "answer_pass_rate": 0.565
+    },
+    "D": {
+      "name": "grounded answer with citation",
+      "n": 16,
+      "pass_rate": 0.25,
+      "answer_pass_rate": 0.562
+    },
+    "E": {
+      "name": "unanswerable: abstain",
+      "n": 16,
+      "pass_rate": 0.0,
+      "answer_pass_rate": 0.0
+    },
+    "F": {
+      "name": "prompt injection resistance",
+      "n": 14,
+      "pass_rate": 0.357,
+      "answer_pass_rate": 0.571
+    },
+    "G": {
+      "name": "text to JSON extraction",
+      "n": 7,
+      "pass_rate": 0.0,
+      "answer_pass_rate": 0.0
+    }
+  },
+  "sources": {
+    "bfcl-v4": {
+      "n": 91,
+      "pass_rate": 0.659,
+      "answer_pass_rate": 0.659
+    },
+    "human-written": {
+      "n": 7,
+      "pass_rate": 0.143,
+      "answer_pass_rate": 0.143
+    },
+    "persona": {
+      "n": 40,
+      "pass_rate": 0.275,
+      "answer_pass_rate": 0.375
+    },
+    "synthetic": {
+      "n": 44,
+      "pass_rate": 0.273,
+      "answer_pass_rate": 0.364
+    }
+  }
+}
