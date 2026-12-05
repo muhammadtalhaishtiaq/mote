@@ -11,6 +11,7 @@
 #
 # Settings (override with env vars, e.g. GPU=l4 bash infra/gcp/bakeoff_vm.sh start):
 #   PROJECT (llm-train-e2e)  REGION (us-central1)  GPU (t4 | l4)  RUN_NAME  MAX_RUN (4h)
+#   ONLY ("" = all candidates; e.g. ONLY="lfm2.5-2.6b gemma4-e2b" runs just those two)
 # Cost guard: --max-run-duration deletes the VM after MAX_RUN even if something hangs.
 set -euo pipefail
 
@@ -94,6 +95,7 @@ cmd_start() {
   done
   [[ -n "$family" ]] || { echo "No known Deep Learning VM image family found; update IMAGE_FAMILIES"; exit 1; }
   echo "== image family $family, machine $MACHINE, run $RUN_NAME, auto-delete after $MAX_RUN"
+  echo "== models: ${ONLY:-all candidates}"
 
   local zones z
   # Filter locally: gcloud's server-side name filter is changing behaviour and can silently match nothing.
@@ -108,7 +110,7 @@ cmd_start() {
       --provisioning-model=SPOT --instance-termination-action=DELETE --max-run-duration="$MAX_RUN" \
       --maintenance-policy=TERMINATE --image-family="$family" --image-project=deeplearning-platform-release \
       --boot-disk-size=100GB --service-account="$SA" --scopes=cloud-platform \
-      --metadata="install-nvidia-driver=True,mote-run-name=$RUN_NAME,mote-bucket=$BUCKET,mote-repo=$REPO,mote-platform=gce-spot-$GPU,mote-rate=$RATE" \
+      --metadata="install-nvidia-driver=True,mote-run-name=$RUN_NAME,mote-bucket=$BUCKET,mote-repo=$REPO,mote-platform=gce-spot-$GPU,mote-rate=$RATE,mote-only=${ONLY:-}" \
       --metadata-from-file="startup-script=$HERE/vm_startup.sh,mote-progress=$HERE/progress.py"; then
       echo
       echo "Started in $z. Driver install + downloads take ~10-15 min before the first model starts."

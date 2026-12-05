@@ -13,6 +13,7 @@ RUN_NAME=$(md instance/attributes/mote-run-name)
 BUCKET=$(md instance/attributes/mote-bucket)
 REPO=$(md instance/attributes/mote-repo)
 PLATFORM=$(md instance/attributes/mote-platform)
+ONLY=$(md instance/attributes/mote-only || true)   # optional: space-separated model slugs
 NAME=$(md instance/name)
 ZONE=$(md instance/zone | awk -F/ '{print $NF}')
 DEST="gs://$BUCKET/$RUN_NAME"
@@ -65,5 +66,7 @@ uv sync --no-dev -q || finish "uv sync failed"
 # Resume: bring back models that finished before a preemption.
 gcloud storage rsync -r "$DEST" "$OUT" --quiet >/dev/null 2>&1 || true
 
-uv run python -m evals.bakeoff --out "$OUT" --platform "$PLATFORM"
+ONLY_ARGS=()
+if [[ -n "$ONLY" ]]; then read -r -a ONLY_ARGS <<<"$ONLY"; ONLY_ARGS=(--only "${ONLY_ARGS[@]}"); echo "== only: $ONLY"; fi
+uv run python -m evals.bakeoff --out "$OUT" --platform "$PLATFORM" "${ONLY_ARGS[@]}"
 finish "bake-off done"
