@@ -113,7 +113,8 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
 
 ## 8. Known limits (current)
 
-- The dev set is small (35 tasks) and fully synthetic, so current numbers only show that the harness works.
+- The dev set (suite v0.5, 194 tasks from 4 sources) is still smaller than the ~400 planned, and the private final
+  exam is not frozen yet, so current numbers are for choosing a base model, not for release claims.
 - Fixed in suite v0.2 after the first smoke run (`evals/results/2026-12-01_smoke_v0`): citations are scored as a
   separate check and every summary reports a strict score plus an "answer only" score that ignores citation; D01
   checks the computed date; the system prompt says pasted text is the user's data; 9 harder injection tasks
@@ -126,3 +127,28 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
   `awaiting_judge`) until an LLM judge scores them. They never pass by default.
 - BFCL tasks are public, so models may have trained on them; they bring their own tools and are run with the same
   system prompt as Mote's tasks. They are reported as a separate source and never blended into Mote's headline.
+
+## 9. Standard benchmarks (planned, after fine-tuning)
+
+MoteBench measures what Mote is for. Labs also report a common set of public benchmarks, and post-training can quietly
+damage general skills, so the fine-tuned model **and its base model** will both be run on the same panel, with the
+same settings and quantization, and thinking mode stated:
+
+| Area | Benchmarks |
+|---|---|
+| Knowledge and reasoning | MMLU-Pro, GPQA Diamond, Humanity's Last Exam (text-only, no tools) |
+| Math | AIME 2026 |
+| Code | LiveCodeBench v6 |
+| Agents and tool use | BFCL v4 (full), tau2-bench |
+| Instruction following | IFEval |
+
+Rules:
+
+- **Reproduce first.** Before testing Mote, the base model is run on the panel and compared with its published model
+  card numbers. A large gap means the setup is wrong, not the model.
+- **No training on benchmark data.** Training data is checked for overlap with every benchmark in the panel, and each
+  benchmark's terms (including canary strings) are respected.
+- **Near-floor scores are not headlines.** Models of this size score in the low single digits on Humanity's Last
+  Exam. It is reported for completeness; differences within run-to-run noise are reported as "no change".
+- The final list is confirmed against the chosen base model's own card, so every number has a published comparison.
+
