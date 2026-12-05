@@ -71,6 +71,7 @@ baselines/        scikit-learn tool-routing baseline
 docs/              EVALUATION.md (how we test + how to verify), adr/ design decisions
 tests/            unit tests (CI runs them on every push)
 notebooks/        Kaggle + Colab notebooks: run the bake-off on a free GPU; review tasks in the browser
+infra/gcp/        run the bake-off on one GCP Spot GPU VM from Cloud Shell
 ```
 
 ## Data and privacy

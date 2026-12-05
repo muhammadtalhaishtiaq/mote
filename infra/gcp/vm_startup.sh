@@ -1,0 +1,63 @@
+#!/bin/bash
+# Runs as root on the bake-off VM at boot (passed as the startup-script by bakeoff_vm.sh).
+# Installs Ollama and the repo, runs `python -m evals.bakeoff`, copies results to Cloud Storage every
+# two minutes, then deletes the VM so nothing keeps billing. Startup scripts rerun on every boot;
+# finished models are skipped, so a rerun only does the missing work.
+set -uo pipefail
+export HOME=/root
+LOG=/var/log/mote.log
+exec > >(tee -a "$LOG") 2>&1
+
+md() { curl -fs -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/$1"; }
+RUN_NAME=$(md instance/attributes/mote-run-name)
+BUCKET=$(md instance/attributes/mote-bucket)
+REPO=$(md instance/attributes/mote-repo)
+PLATFORM=$(md instance/attributes/mote-platform)
+NAME=$(md instance/name)
+ZONE=$(md instance/zone | awk -F/ '{print $NF}')
+DEST="gs://$BUCKET/$RUN_NAME"
+OUT="/opt/mote_runs/$RUN_NAME"
+mkdir -p "$OUT"
+
+upload() {
+  cp "$LOG" "$OUT/vm.log" 2>/dev/null
+  gcloud storage rsync -r "$OUT" "$DEST" --quiet >/dev/null 2>&1
+}
+
+finish() {
+  echo "=== finished: $1 ($(date -u +%FT%TZ))"
+  upload
+  # Delete this VM (boot disk included). If that is not allowed, power off: a stopped VM bills only its disk.
+  gcloud compute instances delete "$NAME" --zone "$ZONE" --quiet || shutdown -h now
+  exit 0
+}
+
+echo "=== mote bake-off VM start $(date -u +%FT%TZ) run=$RUN_NAME dest=$DEST"
+
+# Deep Learning VM images install the NVIDIA driver on first boot; wait for it (up to ~20 min).
+for _ in $(seq 1 60); do nvidia-smi >/dev/null 2>&1 && break; sleep 20; done
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv || finish "no working GPU driver"
+
+apt-get -qq install -y zstd >/dev/null 2>&1 || true
+curl -fsSL https://ollama.com/install.sh | sh || finish "ollama install failed"
+for _ in $(seq 1 60); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 2; done
+if ! curl -fs http://127.0.0.1:11434/api/version >/dev/null; then
+  (OLLAMA_HOST=127.0.0.1:11434 nohup ollama serve >/var/log/ollama.log 2>&1 &)
+  sleep 10
+fi
+echo
+
+curl -LsSf https://astral.sh/uv/install.sh | sh || finish "uv install failed"
+export PATH="/root/.local/bin:$PATH"
+rm -rf /opt/mote
+git clone -q --depth 1 "$REPO" /opt/mote || finish "git clone failed"
+cd /opt/mote || finish "no repo folder"
+git log --oneline -1
+uv sync --no-dev -q || finish "uv sync failed"
+
+# Resume: bring back models that finished before a preemption.
+gcloud storage rsync -r "$DEST" "$OUT" --quiet >/dev/null 2>&1 || true
+(while sleep 120; do upload; done) &
+
+uv run python -m evals.bakeoff --out "$OUT" --platform "$PLATFORM"
+finish "bake-off done"

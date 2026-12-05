@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -149,7 +150,12 @@ def main() -> None:
         notes=args.notes,
     )
     tasks = load_tasks(args.tasks)
-    rows = [run_task(runner, t) for t in tasks]
+    rows = []
+    for i, t in enumerate(tasks, 1):
+        rows.append(run_task(runner, t))
+        if i % 25 == 0 or i == len(tasks):
+            done = sum(r["passed"] for r in rows)
+            print(f"  progress {i}/{len(tasks)} tasks ({done} passed so far)", file=sys.stderr, flush=True)
     summary = {"runner": runner.name, "tasks": args.tasks, **summarize(rows)}
 
     out = Path(args.out)

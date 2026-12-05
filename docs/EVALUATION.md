@@ -76,6 +76,10 @@ Google Drive after every model; rerunning with the same run name skips finished 
 script, `python -m evals.bakeoff`, so every platform runs identical steps; it also works on any machine with an
 NVIDIA GPU and Ollama (`--platform` is recorded in each manifest).
 
+**Cloud GPU: one Spot VM on GCP.** `infra/gcp/bakeoff_vm.sh` (run from Cloud Shell) creates a Spot T4 or L4 VM
+that runs the same script, copies results to Cloud Storage every 2 minutes and deletes itself; see
+`infra/gcp/README.md`.
+
 **Locally:**
 
 ```bash
