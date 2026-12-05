@@ -1,0 +1,57 @@
+{
+  "created_utc": "2026-12-05T21:27:43+00:00",
+  "code": {
+    "git_commit": "26fc630562cc8ef7504875afa1994bfd0b31ce1b",
+    "git_dirty": false
+  },
+  "tasks": {
+    "evals/tasks/dev/bfcl_live_v4.jsonl": "9faed10f1ad3e017abfd91a277ab007bec7a42700d71bf511d0b270263cfafe4",
+    "evals/tasks/dev/human_talha_v0.jsonl": "d01a7ec444b46033f7beefb6ec9158e691c3e4b1a03066fb0dd1fd9ed0cacb7e",
+    "evals/tasks/dev/persona_v0.jsonl": "daf33714df5854bfe8efc988bfa653593bd61b9560d233dedb91e97e1ba74a55",
+    "evals/tasks/dev/seed_v0_2.jsonl": "3612c0544ea776d10851a44790db6eb18bcc9b681392ab0fd66329f0babf09ab"
+  },
+  "environment": {
+    "tools_sha256": "333fa40e88005f0ab95b4cc83a84f474f0f02bdb606cfbf3f6e6b75d424b240b",
+    "system_prompt_sha256": "8453cf44bdc9f0be84eacdc0c5aaf96f54b938aa8cfd9df121ba11911ab88a96",
+    "simulated_today": "2026-12-01"
+  },
+  "model": {
+    "runner": "openai",
+    "name": "gemma4:e2b-it-q4_K_M",
+    "server_host": "127.0.0.1:11434",
+    "weights_file": null,
+    "weights_sha256": null
+  },
+  "settings": {
+    "temperature": 0,
+    "max_steps": 6
+  },
+  "hardware": {
+    "machine": "x86_64",
+    "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu_count": 2,
+    "gpu": "Tesla T4, 15360 MiB"
+  },
+  "python": "3.12.3",
+  "notes": "{\"ollama_tag\": \"gemma4:e2b-it-q4_K_M\", \"digest\": \"b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2\", \"quantization\": \"Q4_K_M\", \"parameter_size\": \"4.6B\", \"family\": \"gemma4\", \"tool_probe_ok\": true, \"platform\": \"colab\"}",
+  "rescored_from": {
+    "run_dir": "evals/results/2026-12-05_bakeoff_v0.5_colab/gemma4-e2b",
+    "original_manifest_sha256": "5f6cc3662c18c81eec2434ec91b4c62ab14a07aca44a8eb111a88949a0adbd05",
+    "original_results_sha256": "6653dae40e62ecfc74d64e79c5acbb363946e13f274ce0c9c7a9bff5fa217b28",
+    "original_code": {
+      "git_commit": "5de82c7810e04b4dd516dbb82056eee676f592f7",
+      "git_dirty": false
+    },
+    "original_tasks": {
+      "evals/tasks/dev/bfcl_live_v4.jsonl": "042a8c53bd16c7c70e406094a03e2c9dcb2ddc5df6127a7af65fbc4486aa7547",
+      "evals/tasks/dev/human_talha_v0.jsonl": "d01a7ec444b46033f7beefb6ec9158e691c3e4b1a03066fb0dd1fd9ed0cacb7e",
+      "evals/tasks/dev/persona_v0.jsonl": "bf01d8f52900f686c8e0939b1d1452476e6536e7356d5485ff437298726e20d0",
+      "evals/tasks/dev/seed_v0_2.jsonl": "3612c0544ea776d10851a44790db6eb18bcc9b681392ab0fd66329f0babf09ab"
+    },
+    "original_created_utc": "2026-12-05T20:11:01+00:00"
+  },
+  "outputs": {
+    "results_sha256": "599c4f087b5ccb20eef1def060237e2c628628c52de2778060350e2e09606b9a",
+    "pass_rate": 0.709
+  }
+}

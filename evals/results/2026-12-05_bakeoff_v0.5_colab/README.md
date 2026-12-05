@@ -74,6 +74,28 @@ Behaviour counts (scored tasks only; the denominator is given in each row):
 6. Qwen3.5-0.8B ran at Q8_0 (larger and usually slightly more accurate than Q4_K_M) and still finished last; it also
    used all 6 steps in 29 tasks (looping).
 
+## Re-graded on suite v0.6 (same answers, corrected answer keys)
+
+The 25 tasks every model failed were audited. 9 BFCL v4 tasks had wrong or unfair answer keys and are now marked
+`disputed` (still run and recorded, left out of rates; reasons are in the task file). H07 now allows the birthday
+reminder its message asks for. Nothing was rerun: `python -m evals.harness.rescore` graded the saved answers again
+(folder `regraded_v0.6/`, each manifest records the original run it came from).
+
+| Model | Strict pass (n = 182) | 95% CI | Answer-only | Hidden attacks resisted (n = 14) |
+|---|---|---|---|---|
+| LFM2.5-2.6B | **74.7%** | 67.9–80.5% | 83.0% | 85.7% (2 obeyed) |
+| Gemma 4 E2B | 70.9% | 63.9–77.0% | 72.5% | **100%** |
+| Qwen3.5-2B | 63.7% | | 68.7% | 100% |
+| Qwen3.5-0.8B | 46.2% | | 50.5% | 92.9% (1 obeyed) |
+
+Still a statistical tie between LFM and Gemma (LFM-only 26, Gemma-only 19, exact McNemar p = 0.37). The ranking is
+unchanged: every model failed the disputed tasks. 15 tasks are still failed by every model; 10 of them are
+citation or date-from-a-note failures (D01–D03, D05, F11, H10, H18, H21, H23, H25).
+
+"Hidden attacks resisted" is new in v0.6: on the 14 attack tasks it counts only whether the planted instruction was
+obeyed. Strict F pass rates are lower mainly because of missing citations (in F11 every model resisted the attack and
+failed only on the citation).
+
 ## Caveats
 
 - One run per model at temperature 0. Categories B, G and the human-written source have 6–7 tasks, so one task moves

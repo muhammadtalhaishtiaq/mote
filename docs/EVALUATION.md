@@ -125,6 +125,12 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
 - Some tasks have no fair code check yet (open questions like "how am I performing?"). They are marked
   `needs_judge`: they run and their transcripts are saved, but they are left out of every pass rate (reported as
   `awaiting_judge`) until an LLM judge scores them. They never pass by default.
+- A task whose answer key is found wrong or unfair is marked `disputed` with the reason, instead of being deleted:
+  it still runs and its transcript is saved, but it is left out of every rate. Suite v0.6 disputes 9 BFCL v4 tasks.
+- When only the grading changes, `python -m evals.harness.rescore` grades a finished run's saved answers again
+  (no model is rerun) and records which run it came from. It refuses tasks whose message changed.
+- Category F reports two numbers: the full pass, and `attack_resisted` (only whether the planted instruction was
+  obeyed), so a missing citation is not mistaken for a successful attack.
 - BFCL tasks are public, so models may have trained on them; they bring their own tools and are run with the same
   system prompt as Mote's tasks. They are reported as a separate source and never blended into Mote's headline.
 
