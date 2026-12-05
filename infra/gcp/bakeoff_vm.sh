@@ -92,8 +92,11 @@ cmd_start() {
   echo "== image family $family, machine $MACHINE, run $RUN_NAME, auto-delete after $MAX_RUN"
 
   local zones z
-  zones=$(gcloud compute accelerator-types list --filter="name=$ACCEL_TYPE AND zone~^$REGION" \
-    --format="value(zone.basename())")
+  # Filter locally: gcloud's server-side name filter is changing behaviour and can silently match nothing.
+  zones=$(gcloud compute accelerator-types list --format="value(name,zone.basename())" |
+    awk -v t="$ACCEL_TYPE" -v r="$REGION-" '$1 == t && index($2, r) == 1 {print $2}' | sort -u)
+  if [[ -z "$zones" ]]; then echo "No zone in $REGION offers $ACCEL_TYPE; try another REGION"; exit 1; fi
+  echo "== zones with $ACCEL_TYPE in $REGION: $(echo "$zones" | tr '\n' ' ')"
   echo "$RUN_NAME" >"$LAST_RUN_FILE"
   for z in $zones; do
     echo "== trying zone $z"
@@ -109,7 +112,8 @@ cmd_start() {
       return 0
     fi
   done
-  echo "No zone had capacity (or quota is 0). Try GPU=l4, another REGION, or later."
+  echo "Every zone refused (see the errors above: capacity = no free Spot GPUs right now; quota = limits)."
+  echo "Try again in a while, GPU=l4, or REGION=us-east1 / us-west1."
   exit 1
 }
 
