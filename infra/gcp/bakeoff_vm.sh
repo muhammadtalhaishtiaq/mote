@@ -34,9 +34,10 @@ IMAGE_FAMILIES=(common-cu129-ubuntu-2404-nvidia-580 common-cu129-ubuntu-2204-nvi
   common-cu128-ubuntu-2204-nvidia-570)
 
 case "$GPU" in
-  t4) MACHINE=n1-standard-4; ACCEL_TYPE=nvidia-tesla-t4; QUOTA=NVIDIA_T4_GPUS
+  # RATE: rough all-in USD/hour for the cost estimate (Spot GPU + VM + disk, prices checked 2026-12-05).
+  t4) MACHINE=n1-standard-4; ACCEL_TYPE=nvidia-tesla-t4; QUOTA=NVIDIA_T4_GPUS; RATE=0.23
       ACCEL=(--accelerator="type=$ACCEL_TYPE,count=1") ;;
-  l4) MACHINE=g2-standard-4; ACCEL_TYPE=nvidia-l4; QUOTA=NVIDIA_L4_GPUS; ACCEL=() ;; # G2 includes its L4
+  l4) MACHINE=g2-standard-4; ACCEL_TYPE=nvidia-l4; QUOTA=NVIDIA_L4_GPUS; ACCEL=(); RATE=0.35 ;; # G2 includes its L4
   *) echo "GPU must be t4 or l4"; exit 1 ;;
 esac
 
@@ -48,6 +49,8 @@ qs = {x["metric"]: x for x in json.load(sys.stdin).get("quotas", [])}
 q = qs.get(sys.argv[1])
 print("%g/%g" % (q["usage"], q["limit"]) if q else "not-listed")' "$1"
 }
+
+phone_url() { echo "https://storage.cloud.google.com/$BUCKET/$RUN_NAME/PROGRESS.txt"; }
 
 zone_of_vm() {
   gcloud compute instances list --filter="name=$VM" --format="value(zone.basename())" 2>/dev/null | head -1
@@ -105,11 +108,12 @@ cmd_start() {
       --provisioning-model=SPOT --instance-termination-action=DELETE --max-run-duration="$MAX_RUN" \
       --maintenance-policy=TERMINATE --image-family="$family" --image-project=deeplearning-platform-release \
       --boot-disk-size=100GB --service-account="$SA" --scopes=cloud-platform \
-      --metadata="install-nvidia-driver=True,mote-run-name=$RUN_NAME,mote-bucket=$BUCKET,mote-repo=$REPO,mote-platform=gce-spot-$GPU" \
-      --metadata-from-file=startup-script="$HERE/vm_startup.sh"; then
+      --metadata="install-nvidia-driver=True,mote-run-name=$RUN_NAME,mote-bucket=$BUCKET,mote-repo=$REPO,mote-platform=gce-spot-$GPU,mote-rate=$RATE" \
+      --metadata-from-file="startup-script=$HERE/vm_startup.sh,mote-progress=$HERE/progress.py"; then
       echo
       echo "Started in $z. Driver install + downloads take ~10-15 min before the first model starts."
-      echo "Check progress:  bash infra/gcp/bakeoff_vm.sh status"
+      echo "Check progress:  bash infra/gcp/bakeoff_vm.sh status   (or follow)"
+      echo "On your phone (signed in to Google): $(phone_url)"
       return 0
     fi
   done
@@ -123,6 +127,11 @@ cmd_status() {
   z=$(zone_of_vm)
   if [[ -n "$z" ]]; then
     echo "VM $VM is $(gcloud compute instances describe "$VM" --zone="$z" --format='value(status)') in $z"
+    gcloud compute instances describe "$VM" --zone="$z" --format='value(creationTimestamp)' |
+      python3 -c 'import sys, datetime as d
+t = d.datetime.fromisoformat(sys.stdin.read().strip())
+h = (d.datetime.now(d.timezone.utc) - t).total_seconds() / 3600
+print("  running %.2f h, estimated cost so far $%.2f at ~$%s/h (Billing shows real charges later)" % (h, h * float(sys.argv[1]), sys.argv[1]))' "$RATE" || true
   else
     echo "VM $VM does not exist (finished, deleted, or preempted)."
   fi
@@ -136,6 +145,7 @@ cmd_status() {
       echo "  no log yet"
     fi
   fi
+  echo "== phone view (opens if you are signed in to Google): $(phone_url)"
   echo "== finished models"
   gcloud storage ls "gs://$BUCKET/$RUN_NAME/*/summary.json" 2>/dev/null || echo "  none yet"
 }

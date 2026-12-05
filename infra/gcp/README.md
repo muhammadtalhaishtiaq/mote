@@ -13,6 +13,22 @@ bash infra/gcp/bakeoff_vm.sh follow    # live log; Ctrl+C stops watching, not th
 bash infra/gcp/bakeoff_vm.sh fetch     # when done: zip of all results, downloaded to your computer
 ```
 
+## Watching a run without a terminal (phone or any browser)
+
+While signed in to the Google account that owns the project, open:
+
+    https://storage.cloud.google.com/llm-train-e2e-mote-runs/<RUN_NAME>/PROGRESS.txt
+
+It is rewritten every 2 minutes: each model's state (waiting / progress bar / done with scores), elapsed time, an
+estimated cost so far, and the last log lines. `start` and `status` print the exact link. The bucket stays private:
+the link only works for accounts with access. The Google Cloud mobile app also lists the VM (running or gone) and can
+stop it.
+
+## Cost: estimate now, real charges later
+
+`status` prints an estimate (hours running × the rough hourly rate in the script). Actual charges appear in
+console → Billing → Reports (filter by project, group by SKU) after Google's reporting delay, usually within a day.
+
 ## What it creates
 
 | Resource | Why | Lasts |

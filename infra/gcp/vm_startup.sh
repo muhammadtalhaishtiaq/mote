@@ -17,10 +17,15 @@ NAME=$(md instance/name)
 ZONE=$(md instance/zone | awk -F/ '{print $NF}')
 DEST="gs://$BUCKET/$RUN_NAME"
 OUT="/opt/mote_runs/$RUN_NAME"
+RATE=$(md instance/attributes/mote-rate || echo 0.25)
+STARTED=$(date +%s)
 mkdir -p "$OUT"
+md instance/attributes/mote-progress >/opt/progress.py || true
 
 upload() {
   cp "$LOG" "$OUT/vm.log" 2>/dev/null
+  # PROGRESS.txt: plain-text summary that opens in a phone browser (see infra/gcp/README.md).
+  python3 /opt/progress.py "$OUT" "$LOG" "$STARTED" "$RATE" >/dev/null 2>&1
   gcloud storage rsync -r "$OUT" "$DEST" --quiet >/dev/null 2>&1
 }
 
