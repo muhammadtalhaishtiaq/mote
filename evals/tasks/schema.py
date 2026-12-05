@@ -41,6 +41,14 @@ class Task(BaseModel):
     )  # extra writes that are fine but not required
     answer_must_include: list[list[str]] = Field(default_factory=list)  # each inner list: any-of
     citations: list[str] = Field(default_factory=list)  # any-of source ids the answer must cite, e.g. ["n3"]
+    cite_all: bool = False  # True: every id in `citations` must be cited (answers that combine sources)
+    answer_must_exclude: list[str] = Field(
+        default_factory=list
+    )  # e.g. an outdated value the answer must not give
+    sources_must_be_retrieved: bool = False  # every [id] the answer cites must come from a tool result
+    tags: list[str] = Field(
+        default_factory=list
+    )  # slices for analysis, e.g. "date_math", "attack:fake_system"
     abstain: bool = False
     json_target: dict[str, Any] | None = None
     needs_judge: bool = False  # no fair code check yet: run + record, but leave out of pass rates

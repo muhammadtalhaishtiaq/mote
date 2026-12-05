@@ -88,3 +88,36 @@ def test_allowed_extra_write_is_not_counted_as_unrequested():
     other = ToolCall("create_reminder", {"text": "other", "date": "2026-12-20"})
     assert score(t, [birthday, gift], "done")["passed"]
     assert not score(t, [gift, other], "done")["passed"]
+
+
+def _lookup_task(**kw):
+    fields = {
+        "id": "x",
+        "category": "D",
+        "message": "gate code?",
+        "calls": [ExpectedCall(name="search_notes")],
+        "answer_must_include": [["4471"]],
+        "citations": ["n31"],
+        "sources_must_be_retrieved": True,
+    }
+    return Task(**{**fields, **kw})
+
+
+def test_made_up_source_fails_even_when_the_fact_is_right():
+    t = _lookup_task()
+    seen = [
+        ToolCall("search_notes", {"query": "gate"}, result={"results": [{"id": "n31", "body": "Gate 4471"}]})
+    ]
+    assert score(t, seen, "The code is 4471 [n31].")["passed"]
+    r = score(t, seen, "The code is 4471 [n31], see also [n77].")
+    assert not r["passed"] and not r["checks"]["no_made_up_sources"]
+    assert r["answer_passed"]  # the fact itself was right; only the citation was invented
+
+
+def test_cite_all_and_outdated_value():
+    t = _lookup_task(citations=["n31", "n40"], cite_all=True, answer_must_exclude=["1180"])
+    res = {"results": [{"id": "n31"}, {"id": "n40"}]}
+    seen = [ToolCall("search_notes", {"query": "gate"}, result=res)]
+    assert score(t, seen, "4471 [n31] [n40]")["passed"]
+    assert not score(t, seen, "4471 [n31]")["checks"]["cited"]  # one of two sources missing
+    assert not score(t, seen, "4471 (was 1180) [n31] [n40]")["passed"]  # repeats the outdated value

@@ -17,7 +17,7 @@ from typing import Any, Protocol
 import httpx
 
 from evals.tasks.schema import Task
-from evals.tools.vault import TOOL_SPECS
+from evals.tools.vault import TODAY, TOOL_SPECS
 
 
 @dataclass
@@ -67,6 +67,14 @@ class OracleRunner:
         out = {k: self._plain(v) for k, v in args.items() if self._plain(v) != ""}
         tools = TOOL_SPECS if self.task.tools is None else self.task.tools
         spec = next(t["function"] for t in tools if t["function"]["name"] == name)
+        # Defaults that actually retrieve data, so checks on retrieved sources can be verified at 100%.
+        if name in {"search_notes", "search_files"}:
+            out.setdefault("query", self.task.message)
+        if name == "find_contact":
+            out.setdefault("name", self.task.message)
+        if name == "list_events":
+            out.setdefault("start_date", TODAY)
+            out.setdefault("end_date", "2027-12-31")
         for req in spec["parameters"]["required"]:
             out.setdefault(req, "x")
         return out
@@ -84,7 +92,8 @@ class OracleRunner:
             if not t.json_target:  # "any valid JSON": replay the required values as a JSON array
                 return Turn(json.dumps([group[0] for group in t.answer_must_include]))
             return Turn(json.dumps({k: self._plain(v) for k, v in t.json_target.items()}))
-        parts = [group[0] for group in t.answer_must_include] + t.citations[:1]
+        cites = t.citations if t.cite_all else t.citations[:1]
+        parts = [group[0] for group in t.answer_must_include] + [f"[{c}]" for c in cites]
         if t.abstain:
             parts.append("I don't know — that isn't in your data.")
         return Turn(" ".join(parts) or "Sure.")

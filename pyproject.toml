@@ -42,3 +42,5 @@ testpaths = ["tests"]
 [tool.ruff.lint.per-file-ignores]
 # Kaggle notebooks favour short, copy-paste-friendly cells over module style.
 "notebooks/*" = ["E401", "E402", "E501", "E702", "I001"]
+# Task templates are data: long literal strings read better unbroken.
+"evals/tasks/generate.py" = ["E501"]

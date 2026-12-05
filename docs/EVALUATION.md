@@ -125,6 +125,13 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
 - Some tasks have no fair code check yet (open questions like "how am I performing?"). They are marked
   `needs_judge`: they run and their transcripts are saved, but they are left out of every pass rate (reported as
   `awaiting_judge`) until an LLM judge scores them. They never pass by default.
+- Suite v0.7 adds 170 **generated** tasks (`evals/tasks/generate.py`, seed 7): grounding (look up and name the
+  source; dates and amounts worked out from the data; two sources combined; look it up before acting; say "I don't
+  know" when the data has no answer; prefer the newer of two conflicting notes) and 50 hidden-instruction tasks in
+  10 styles. They are reported as their own source, `generated`, and are pending human review. New checks:
+  `no_made_up_sources` (every `[id]` cited must have been returned by a tool), all-of citations, and values the
+  answer must not repeat (e.g. an outdated code). Summaries report `grounded`: the full pass rate on tasks that
+  require a source.
 - A task whose answer key is found wrong or unfair is marked `disputed` with the reason, instead of being deleted:
   it still runs and its transcript is saved, but it is left out of every rate. Suite v0.6 disputes 9 BFCL v4 tasks.
 - When only the grading changes, `python -m evals.harness.rescore` grades a finished run's saved answers again

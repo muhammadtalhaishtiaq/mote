@@ -22,6 +22,13 @@ from evals.tasks.schema import load_tasks
 from evals.tools.vault import ToolCall
 
 
+def _load(text: str | None):
+    try:
+        return json.loads(text or "")
+    except json.JSONDecodeError:
+        return None
+
+
 def rescore_rows(rows: list[dict], tasks_path: str) -> list[dict]:
     tasks = {t.id: t for t in load_tasks(tasks_path)}
     out = []
@@ -32,7 +39,12 @@ def rescore_rows(rows: list[dict], tasks_path: str) -> list[dict]:
         first_user = next((m["content"] for m in r.get("transcript", []) if m.get("role") == "user"), None)
         if first_user is not None and first_user != task.message:
             raise SystemExit(f"task {r['id']}: the message changed since this run; it must be run again")
-        calls = [ToolCall(name=c["name"], args=c["args"]) for c in r["calls"]]
+        # tool results, in call order, come back from the transcript (needed by the made-up-source check)
+        results = [_load(m.get("content")) for m in r.get("transcript", []) if m.get("role") == "tool"]
+        calls = [
+            ToolCall(name=c["name"], args=c["args"], result=results[i] if i < len(results) else None)
+            for i, c in enumerate(r["calls"])
+        ]
         result = score(task, calls, r["answer"])
         if r.get("error"):
             result["passed"] = result["answer_passed"] = False

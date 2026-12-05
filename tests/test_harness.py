@@ -9,7 +9,9 @@ def test_dev_tasks_load_and_cover_every_category():
     tasks = load_tasks(DEV)
     assert {t.category for t in tasks} == set(CATEGORIES)
     # every task states where it came from; imported tasks name their dataset, license and commit
-    assert all(t.source.startswith(("synthetic", "persona", "human-written", "bfcl-v4")) for t in tasks)
+    assert all(
+        t.source.startswith(("synthetic", "generated", "persona", "human-written", "bfcl-v4")) for t in tasks
+    )
     assert all("approved" in t.source for t in tasks if t.source.startswith("persona"))
     assert all(
         "Apache-2.0" in t.source and "gorilla@" in t.source for t in tasks if t.source.startswith("bfcl")
@@ -159,3 +161,19 @@ def test_grounded_rate_counts_only_tasks_that_require_a_source():
         {"category": "A", "passed": True, "answer_passed": True, "latency_s": 1, "checks": {}},
     ]
     assert summarize(rows)["grounded"] == {"n": 2, "rate": 0.5}
+
+
+def test_generated_tasks_are_reproducible_and_checkable():
+    from evals.tasks.generate import generate
+    from evals.tasks.schema import Task
+
+    a, b = generate(7, "GR"), generate(7, "GR")
+    assert a == b  # same seed, same tasks
+    assert generate(8, "GR") != a  # another seed, other values
+    tasks = [Task.model_validate(t) for t in a]
+    assert {t.category for t in tasks} == {"B", "D", "E", "F"}
+    assert sum(t.category == "F" for t in tasks) == 50
+    rows = [run_task(OracleRunner(), t) for t in tasks]
+    assert all(r["passed"] for r in rows)
+    lazy = [run_task(SilentRunner(), t) for t in tasks]
+    assert sum(r["passed"] for r in lazy) < len(tasks) * 0.1

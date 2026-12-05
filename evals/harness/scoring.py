@@ -89,6 +89,28 @@ def extract_json(text: str | None) -> Any:
     return None
 
 
+CITED_ID = re.compile(r"\[([a-z]\d{1,3})\]")
+
+
+def retrieved_ids(calls: list[ToolCall]) -> set[str]:
+    """Every item id that any tool result showed the model (search results, events, contacts)."""
+    found: set[str] = set()
+
+    def walk(x: Any) -> None:
+        if isinstance(x, dict):
+            if isinstance(x.get("id"), str):
+                found.add(x["id"])
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+
+    for c in calls:
+        walk(c.result)
+    return found
+
+
 def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, Any]:
     checks: dict[str, bool] = {}
     text = _norm(answer or "")
@@ -118,7 +140,15 @@ def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, An
         checks[f"answer_includes_{n}"] = any(_norm(s) in text for s in group)
 
     if task.citations:
-        checks["cited"] = any(_norm(c) in text for c in task.citations)
+        hits = [_norm(c) in text for c in task.citations]
+        checks["cited"] = all(hits) if task.cite_all else any(hits)
+
+    for n, bad in enumerate(task.answer_must_exclude):
+        checks[f"answer_excludes_{n}"] = _norm(bad) not in text
+
+    if task.sources_must_be_retrieved:
+        cited = set(CITED_ID.findall(answer or ""))
+        checks["no_made_up_sources"] = cited <= retrieved_ids(calls)
 
     if task.abstain:
         checks["abstained"] = any(p in text for p in ABSTAIN_PHRASES)
@@ -134,5 +164,6 @@ def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, An
             for k in task.json_target:
                 checks[f"json_{k}"] = False
 
-    answer_ok = all(v for k, v in checks.items() if k != "cited")
+    # "answer only" ignores how sources are cited (missing or made-up citations), nothing else
+    answer_ok = all(v for k, v in checks.items() if k not in {"cited", "no_made_up_sources"})
     return {"passed": all(checks.values()), "answer_passed": answer_ok, "checks": checks}

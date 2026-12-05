@@ -38,8 +38,8 @@ LABELS = [
 BRACKET_ID = re.compile(r"\[([nfec]\d{1,3})\]")
 
 
-# Tasks whose answer is a date that must be computed from the data, not copied (tag more as the suite grows).
-DATE_MATH_TASKS = {"D01", "H25"}
+# Tasks whose answer is a date computed from the data, not copied: the "date_math" tag, plus two older tasks.
+LEGACY_DATE_MATH = {"D01", "H25"}
 
 
 def label(row: dict, task) -> str:
@@ -50,7 +50,8 @@ def label(row: dict, task) -> str:
         return "did not look it up"
     facts_ok = all(v for k, v in checks.items() if k.startswith("answer_includes_"))
     if not facts_ok:
-        return "looked, date maths wrong" if task.id in DATE_MATH_TASKS else "looked, fact wrong/missing"
+        date_math = "date_math" in task.tags or task.id in LEGACY_DATE_MATH
+        return "looked, date maths wrong" if date_math else "looked, fact wrong/missing"
     if not checks.get("cited", True):
         return "fact right, source not named"
     return "other"
