@@ -9,7 +9,7 @@ ignoring instructions hidden inside documents.
 
 > **Status: base model chosen, training data next.** The evaluation suite (v0.7.1: 364 dev tasks from five sources,
 > plus a private final exam whose fingerprint is in [evals/tasks/FINAL_EXAM.md](evals/tasks/FINAL_EXAM.md)) was built
-> before any training. Five open small models were measured on it; Mote v0.1 is built on **LFM3-1.7B**
+> before any training. Five open small models were measured (the final three on v0.7.1); Mote v0.1 is built on **LFM3-1.7B**
 > ([ADR 0004](docs/adr/0004-base-model-lfm3-1.7b.md)) and trained first for grounding: answering from the user's data
 > and naming the source ([ADR 0003](docs/adr/0003-v0.1-focus-grounding.md)). Base model on the dev suite: 66.3% overall,
 > 53.8% grounded ([results](evals/results/2026-12-06_bakeoff_v0.7_lfm3_gce/README.md)). No trained Mote model exists
