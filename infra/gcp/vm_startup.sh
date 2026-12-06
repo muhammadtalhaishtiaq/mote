@@ -14,6 +14,8 @@ BUCKET=$(md instance/attributes/mote-bucket)
 REPO=$(md instance/attributes/mote-repo)
 PLATFORM=$(md instance/attributes/mote-platform)
 ONLY=$(md instance/attributes/mote-only || true)   # optional: space-separated model slugs
+JOB=$(md instance/attributes/mote-job || echo bakeoff)  # bakeoff | teacher
+LIMIT=$(md instance/attributes/mote-limit || echo 0)  # teacher: only the first N (pilot)
 NAME=$(md instance/name)
 ZONE=$(md instance/zone | awk -F/ '{print $NF}')
 DEST="gs://$BUCKET/$RUN_NAME"
@@ -49,6 +51,12 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv || finish "
 apt-get -qq install -y zstd >/dev/null 2>&1 || true
 curl -fsSL https://ollama.com/install.sh | sh || finish "ollama install failed"
 for _ in $(seq 1 60); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 2; done
+if [[ "$JOB" == teacher ]]; then
+  # The teacher pass sends several requests at once; let the server answer them in parallel.
+  mkdir -p /etc/systemd/system/ollama.service.d
+  printf '[Service]\nEnvironment="OLLAMA_NUM_PARALLEL=4"\n' >/etc/systemd/system/ollama.service.d/parallel.conf
+  systemctl daemon-reload && systemctl restart ollama && sleep 5
+fi
 if ! curl -fs http://127.0.0.1:11434/api/version >/dev/null; then
   (OLLAMA_HOST=127.0.0.1:11434 nohup ollama serve >/var/log/ollama.log 2>&1 &)
   sleep 10
@@ -65,6 +73,12 @@ uv sync --no-dev -q || finish "uv sync failed"
 
 # Resume: bring back models that finished before a preemption.
 gcloud storage rsync -r "$DEST" "$OUT" --quiet >/dev/null 2>&1 || true
+
+if [[ "$JOB" == teacher ]]; then
+  echo "== job: teacher (limit ${LIMIT:-0})"
+  uv run python -m data.teacher --scenarios data/build/scenarios_clean.jsonl.gz --out "$OUT" --limit "${LIMIT:-0}"
+  finish "teacher done"
+fi
 
 ONLY_ARGS=()
 if [[ -n "$ONLY" ]]; then read -r -a ONLY_ARGS <<<"$ONLY"; ONLY_ARGS=(--only "${ONLY_ARGS[@]}"); echo "== only: $ONLY"; fi
