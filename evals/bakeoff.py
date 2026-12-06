@@ -27,7 +27,11 @@ CANDIDATES: dict[str, list[str]] = {
     "qwen3.5-2b": ["qwen3.5:2b-q4_K_M", "qwen3.5:2b"],
     "gemma4-e2b": ["gemma4:e2b-it-q4_K_M", "gemma4:e2b"],
     "lfm2.5-2.6b": ["hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M"],
+    # Released 2026-10-27 (after the candidate list was set); optional extra, run only when asked with --only.
+    "lfm3-1.7b": ["hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M", "hf.co/bartowski/LFM3-1.7B-GGUF:Q4_K_M"],
 }
+
+OPTIONAL = {"lfm3-1.7b"}  # not in the default set; run with --only
 
 PROBE_TOOL = [
     {
@@ -121,6 +125,8 @@ def main() -> None:
     summaries = {}
     for slug, tags in CANDIDATES.items():
         if args.only and slug not in args.only:
+            continue
+        if not args.only and slug in OPTIONAL:
             continue
         print(f"\n=== {slug}", flush=True)
         s = run_one(args.ollama, slug, tags, out_root, args.tasks, args.platform)

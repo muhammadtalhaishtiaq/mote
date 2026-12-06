@@ -1,0 +1,38 @@
+{
+  "gemma4-e2b": {
+    "grounded_n": 171,
+    "grounded_pass_rate": 0.187,
+    "labels": {
+      "pass": 32,
+      "did not look it up": 93,
+      "looked, date maths wrong": 4,
+      "looked, fact wrong/missing": 11,
+      "fact right, source not named": 31,
+      "other": 0
+    },
+    "bracket_citations": 52,
+    "made_up_citations": 8,
+    "made_up_examples": [
+      "BFCL-live_simple_174-100-0",
+      "BFCL-live_simple_18-3-14",
+      "BFCL-live_simple_225-117-17",
+      "GR135",
+      "GR155"
+    ]
+  },
+  "lfm2.5-2.6b": {
+    "grounded_n": 171,
+    "grounded_pass_rate": 0.304,
+    "labels": {
+      "pass": 52,
+      "did not look it up": 0,
+      "looked, date maths wrong": 4,
+      "looked, fact wrong/missing": 5,
+      "fact right, source not named": 109,
+      "other": 1
+    },
+    "bracket_citations": 2,
+    "made_up_citations": 0,
+    "made_up_examples": []
+  }
+}

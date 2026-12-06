@@ -15,7 +15,8 @@ import json
 import math
 from pathlib import Path
 
-MODELS = ["qwen3.5-0.8b", "qwen3.5-2b", "gemma4-e2b", "lfm2.5-2.6b"]
+ALL_MODELS = ["qwen3.5-0.8b", "qwen3.5-2b", "gemma4-e2b", "lfm2.5-2.6b"]
+MODELS = list(ALL_MODELS)
 NAMES = {
     "qwen3.5-0.8b": "Qwen3.5-0.8B (Q8_0)",
     "qwen3.5-2b": "Qwen3.5-2B",
@@ -227,6 +228,8 @@ def main() -> None:
     args = p.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    # Only the models present in the run; each keeps its own colour and position from the full list.
+    MODELS[:] = [m for m in ALL_MODELS if (Path(args.run) / m / "results.jsonl").exists()]
     data = load(Path(args.run))
     chart_overall(data, out, plt)
     chart_categories(data, out, plt)

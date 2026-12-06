@@ -1,0 +1,59 @@
+{
+  "created_utc": "2026-12-06T01:40:27+00:00",
+  "code": {
+    "git_commit": "210e6b747a1a0df5d74342deddbcaee3e0400f4b",
+    "git_dirty": false
+  },
+  "tasks": {
+    "evals/tasks/dev/bfcl_live_v4.jsonl": "9faed10f1ad3e017abfd91a277ab007bec7a42700d71bf511d0b270263cfafe4",
+    "evals/tasks/dev/generated_v1.jsonl": "1993733e55998f33d3519cfc907d08e365eab8f8ebd4cd1631c72c504c901a34",
+    "evals/tasks/dev/human_talha_v0.jsonl": "d01a7ec444b46033f7beefb6ec9158e691c3e4b1a03066fb0dd1fd9ed0cacb7e",
+    "evals/tasks/dev/persona_v0.jsonl": "daf33714df5854bfe8efc988bfa653593bd61b9560d233dedb91e97e1ba74a55",
+    "evals/tasks/dev/seed_v0_2.jsonl": "3612c0544ea776d10851a44790db6eb18bcc9b681392ab0fd66329f0babf09ab"
+  },
+  "environment": {
+    "tools_sha256": "333fa40e88005f0ab95b4cc83a84f474f0f02bdb606cfbf3f6e6b75d424b240b",
+    "system_prompt_sha256": "8453cf44bdc9f0be84eacdc0c5aaf96f54b938aa8cfd9df121ba11911ab88a96",
+    "simulated_today": "2026-12-01"
+  },
+  "model": {
+    "runner": "openai",
+    "name": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+    "server_host": "127.0.0.1:11434",
+    "weights_file": null,
+    "weights_sha256": null
+  },
+  "settings": {
+    "temperature": 0,
+    "max_steps": 6
+  },
+  "hardware": {
+    "machine": "x86_64",
+    "os": "Linux-7.0.0-1018-gcp-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "gpu": "Tesla T4, 15360 MiB"
+  },
+  "python": "3.12.3",
+  "notes": "{\"ollama_tag\": \"hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M\", \"digest\": \"26d07caa2ddb76ed45e54f71deb656b7ff5b9c8978feabfa84407d69022c9198\", \"quantization\": \"Q4_K_M\", \"parameter_size\": \"2.7B\", \"family\": \"lfm2\", \"tool_probe_ok\": true, \"platform\": \"gce-spot-t4\"}",
+  "rescored_from": {
+    "run_dir": "evals/results/2026-12-05_bakeoff_v0.7_gce/lfm2.5-2.6b",
+    "original_manifest_sha256": "a7b81e697da16e175984b163a80db7da773db63460e0f02bea7a03714fef00e7",
+    "original_results_sha256": "05100108858f7f192471743acf0f0ab343b4b3304a72cbce4c44a61b26d1d3e8",
+    "original_code": {
+      "git_commit": "bee504c3aa782a10ae75c451297fe46c8d61471a",
+      "git_dirty": false
+    },
+    "original_tasks": {
+      "evals/tasks/dev/bfcl_live_v4.jsonl": "9faed10f1ad3e017abfd91a277ab007bec7a42700d71bf511d0b270263cfafe4",
+      "evals/tasks/dev/generated_v1.jsonl": "c6f8774ae129dbf4a79d184e4cf75b991bb2c4cd9ddace2b1a1d39f9e99ef5a1",
+      "evals/tasks/dev/human_talha_v0.jsonl": "d01a7ec444b46033f7beefb6ec9158e691c3e4b1a03066fb0dd1fd9ed0cacb7e",
+      "evals/tasks/dev/persona_v0.jsonl": "daf33714df5854bfe8efc988bfa653593bd61b9560d233dedb91e97e1ba74a55",
+      "evals/tasks/dev/seed_v0_2.jsonl": "3612c0544ea776d10851a44790db6eb18bcc9b681392ab0fd66329f0babf09ab"
+    },
+    "original_created_utc": "2026-12-05T22:45:16+00:00"
+  },
+  "outputs": {
+    "results_sha256": "a16e76171cb4731afbb97c565624857de437a7b63b1c0785a3f5d8044be613df",
+    "pass_rate": 0.566
+  }
+}
