@@ -48,3 +48,4 @@ Mote v0.1 is post-trained from **LiquidAI/LFM3-1.7B**.
   TRL with LoRA is the default path), and GGUF export plus on-device runtime support for the phone (step 6).
 - Weaker spots to watch (not statistically significant): saying "that isn't in your data" (65% vs 77% for
   LFM2.5-2.6B) and the human-written requests (5 of 7).
+- Full weakness map for every candidate and the training plan per weakness: [docs/WEAKNESSES.md](../WEAKNESSES.md).

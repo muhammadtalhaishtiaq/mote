@@ -13,7 +13,8 @@ ignoring instructions hidden inside documents.
 > ([ADR 0004](docs/adr/0004-base-model-lfm3-1.7b.md)) and trained first for grounding: answering from the user's data
 > and naming the source ([ADR 0003](docs/adr/0003-v0.1-focus-grounding.md)). Base model on the dev suite: 66.3% overall,
 > 53.8% grounded ([results](evals/results/2026-12-06_bakeoff_v0.7_lfm3_gce/README.md)). No trained Mote model exists
-> yet. Every number we publish comes from the code and run folders in this repo.
+> yet. What each model gets wrong and what v0.1 trains: [docs/WEAKNESSES.md](docs/WEAKNESSES.md). Every number we
+> publish comes from the code and run folders in this repo.
 
 ## Approach
 
