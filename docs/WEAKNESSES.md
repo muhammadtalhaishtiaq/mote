@@ -4,6 +4,25 @@ One page that ties the evaluation results to the training plan. Every number lin
 `evals/results/`. Decisions: [ADR 0003](adr/0003-v0.1-focus-grounding.md) (focus: grounding) and
 [ADR 0004](adr/0004-base-model-lfm3-1.7b.md) (base: LFM3-1.7B).
 
+## 0. How weaknesses are tracked from model to model
+
+There is one registry, [`evals/weaknesses.toml`](../evals/weaknesses.toml): every failure mode found by error analysis
+gets an id (W01, W02, ...), a definition that code can measure, an example, whether it is a training target, a
+guardrail (must not get worse) or only watched, a target number, the training plan, and a status with the run that
+shows it. `python -m evals.weakness_report --runs <run folders>` scores every entry for every model in those runs,
+using the same definitions each time, and marks a guardrail that got worse than the base with ⚠. Runs on different
+task files are refused, so numbers are only compared on the same suite.
+
+The workflow, every time a model is trained or a new candidate appears:
+
+1. Run the dev suite on it (same task files, same settings).
+2. `python -m evals.weakness_report` with the base run and the new run side by side.
+3. Read the new failures; if a failure does not fit an existing entry, add a new W-id to the registry.
+4. Update each entry's status (open, improving, fixed, regressed) with the run folder as evidence.
+5. The private final exam is run once, at the gate, with the same report.
+
+Current table (suite v0.7.1): [evals/results/weakness_report_v0.7.1.md](../evals/results/weakness_report_v0.7.1.md).
+
 ## 1. Every candidate, side by side
 
 | Model | Suite | Overall | Grounded (fact + source) | Main way it fails |

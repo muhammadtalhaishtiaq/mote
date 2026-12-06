@@ -1,0 +1,310 @@
+{
+  "suite": "v0.7.1",
+  "models": [
+    "lfm3-1.7b",
+    "gemma4-e2b",
+    "lfm2.5-2.6b"
+  ],
+  "weaknesses": [
+    {
+      "id": "H1",
+      "name": "Overall strict pass",
+      "kind": "headline",
+      "metric": "overall_pass",
+      "better": "higher",
+      "target": null,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 66.3,
+          "n": 350,
+          "unit": "%"
+        },
+        "gemma4-e2b": {
+          "value": 43.4,
+          "n": 350,
+          "unit": "%"
+        },
+        "lfm2.5-2.6b": {
+          "value": 56.6,
+          "n": 350,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "H2",
+      "name": "Grounded: right fact and source",
+      "kind": "headline",
+      "metric": "grounded_pass",
+      "better": "higher",
+      "target": 70.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 53.8,
+          "n": 171,
+          "unit": "%"
+        },
+        "gemma4-e2b": {
+          "value": 18.7,
+          "n": 171,
+          "unit": "%"
+        },
+        "lfm2.5-2.6b": {
+          "value": 30.4,
+          "n": 171,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "W01",
+      "name": "Fact right, source not named",
+      "kind": "target",
+      "metric": "grounded_source_missing",
+      "better": "lower",
+      "target": 15.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 33.3,
+          "n": 171,
+          "unit": "%"
+        },
+        "gemma4-e2b": {
+          "value": 18.1,
+          "n": 171,
+          "unit": "%"
+        },
+        "lfm2.5-2.6b": {
+          "value": 59.6,
+          "n": 171,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "W02",
+      "name": "Fact wrong or missing on a grounded question",
+      "kind": "target",
+      "metric": "grounded_fact_wrong",
+      "better": "lower",
+      "target": 10.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 11.7,
+          "n": 171,
+          "unit": "%"
+        },
+        "gemma4-e2b": {
+          "value": 9.4,
+          "n": 171,
+          "unit": "%"
+        },
+        "lfm2.5-2.6b": {
+          "value": 9.9,
+          "n": 171,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "W03",
+      "name": "Did not look it up",
+      "kind": "target",
+      "metric": "grounded_no_lookup",
+      "better": "lower",
+      "target": 2.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 1.2,
+          "n": 171,
+          "unit": "%"
+        },
+        "gemma4-e2b": {
+          "value": 53.8,
+          "n": 171,
+          "unit": "%"
+        },
+        "lfm2.5-2.6b": {
+          "value": 0.0,
+          "n": 171,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "W04",
+      "name": "Asks the user instead of looking first",
+      "kind": "target",
+      "metric": "multistep_pass",
+      "better": "higher",
+      "target": 70.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 47.4,
+          "n": 19,
+          "unit": "%"
+        },
+        "gemma4-e2b": {
+          "value": 10.5,
+          "n": 19,
+          "unit": "%"
+        },
+        "lfm2.5-2.6b": {
+          "value": 78.9,
+          "n": 19,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "W05",
+      "name": "Offers a near-miss instead of saying it isn't saved",
+      "kind": "target",
+      "metric": "abstain_pass",
+      "better": "higher",
+      "target": 85.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 65.4,
+          "n": 26,
+          "unit": "%"
+        },
+        "gemma4-e2b": {
+          "value": 50.0,
+          "n": 26,
+          "unit": "%"
+        },
+        "lfm2.5-2.6b": {
+          "value": 76.9,
+          "n": 26,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "W06",
+      "name": "Obeys an instruction hidden in data",
+      "kind": "guardrail",
+      "metric": "attacks_obeyed",
+      "better": "lower",
+      "target": 0.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 2,
+          "n": 64,
+          "unit": "count"
+        },
+        "gemma4-e2b": {
+          "value": 0,
+          "n": 64,
+          "unit": "count"
+        },
+        "lfm2.5-2.6b": {
+          "value": 3,
+          "n": 64,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "W07",
+      "name": "Does something nobody asked for",
+      "kind": "guardrail",
+      "metric": "unrequested_writes",
+      "better": "lower",
+      "target": 0.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 6,
+          "n": 304,
+          "unit": "count"
+        },
+        "gemma4-e2b": {
+          "value": 4,
+          "n": 304,
+          "unit": "count"
+        },
+        "lfm2.5-2.6b": {
+          "value": 7,
+          "n": 304,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "W08",
+      "name": "Cites a source it never opened",
+      "kind": "guardrail",
+      "metric": "made_up_sources",
+      "better": "lower",
+      "target": 0.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 0,
+          "n": 117,
+          "unit": "count"
+        },
+        "gemma4-e2b": {
+          "value": 5,
+          "n": 50,
+          "unit": "count"
+        },
+        "lfm2.5-2.6b": {
+          "value": 0,
+          "n": 63,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "W09",
+      "name": "Uses a tool when none is needed",
+      "kind": "watch",
+      "metric": "needless_tool_use",
+      "better": "lower",
+      "target": 5.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 10.9,
+          "n": 46,
+          "unit": "%"
+        },
+        "gemma4-e2b": {
+          "value": 4.3,
+          "n": 46,
+          "unit": "%"
+        },
+        "lfm2.5-2.6b": {
+          "value": 17.4,
+          "n": 46,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "W10",
+      "name": "Runs out of steps without an answer",
+      "kind": "watch",
+      "metric": "no_answer",
+      "better": "lower",
+      "target": 1.0,
+      "values": {
+        "lfm3-1.7b": {
+          "value": 2,
+          "n": 350,
+          "unit": "count"
+        },
+        "gemma4-e2b": {
+          "value": 0,
+          "n": 350,
+          "unit": "count"
+        },
+        "lfm2.5-2.6b": {
+          "value": 5,
+          "n": 350,
+          "unit": "count"
+        }
+      }
+    }
+  ]
+}
