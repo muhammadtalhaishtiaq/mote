@@ -5,7 +5,7 @@ check at release time that it was not changed after results were seen.
 
 | Split | Tasks | SHA-256 of the file | Made by | Frozen |
 |---|---|---|---|---|
-| `final/generated_final_v1.1.jsonl` (current) | 118 (66 D, 35 F, 10 B, 7 E); 116 scored, 2 disputed | `40489d8a822ca03588d07e0888839ba7f3e01f8f7de901f4c5058adddf0c69c1` | `evals/tasks/generate.py` at the suite v0.7.1 commit, same secret seed, `--prefix FX --scale 0.7` | 2026-12-06 |
+| `final/generated_final_v1.1.jsonl` (current) | 118 (66 D, 35 F, 10 B, 7 E); 116 scored, 2 disputed | `40489d8a822ca03588d07e0888839ba7f3e01f8f7de901f4c5058adddf0c69c1` | `evals/tasks/generate.py` at commit `b500677`, same secret seed, `--prefix FX --scale 0.7` | 2026-12-06 |
 | `final/generated_final_v1.jsonl` (superseded, never run) | 118 | `72cd5eb74eae6388178f791ba80a76b7ff532e3466184a05136caeeb674e5a08` | `evals/tasks/generate.py` at commit `345cb33`, secret seed, `--prefix FX --scale 0.7` | 2026-12-05 |
 
 Why v1.1: the first model run on the public generated tasks (suite v0.7) showed three grading flaws in the templates
