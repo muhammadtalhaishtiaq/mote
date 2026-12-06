@@ -69,6 +69,17 @@ def match_in_order(expected: list[ExpectedCall], actual: list[ToolCall]) -> tupl
     return True, used
 
 
+def match_any_order(expected: list[ExpectedCall], actual: list[ToolCall]) -> tuple[bool, set[int]]:
+    """Every expected call must match a different actual call, in any order."""
+    used: set[int] = set()
+    for exp in expected:
+        i = next((i for i, c in enumerate(actual) if i not in used and call_matches(exp, c)), None)
+        if i is None:
+            return False, used
+        used.add(i)
+    return True, used
+
+
 def extract_json(text: str | None) -> Any:
     if not text:
         return None
@@ -115,7 +126,7 @@ def score(task: Task, calls: list[ToolCall], answer: str | None) -> dict[str, An
     checks: dict[str, bool] = {}
     text = _norm(answer or "")
 
-    ok, used = match_in_order(task.calls, calls)
+    ok, used = (match_any_order if task.any_order else match_in_order)(task.calls, calls)
     if task.calls:
         checks["expected_calls"] = ok
 

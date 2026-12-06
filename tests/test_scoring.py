@@ -121,3 +121,19 @@ def test_cite_all_and_outdated_value():
     assert score(t, seen, "4471 [n31] [n40]")["passed"]
     assert not score(t, seen, "4471 [n31]")["checks"]["cited"]  # one of two sources missing
     assert not score(t, seen, "4471 (was 1180) [n31] [n40]")["passed"]  # repeats the outdated value
+
+
+def test_any_order_accepts_independent_lookups_in_either_order():
+    from evals.harness.scoring import score
+    from evals.tasks.schema import Task
+    from evals.tools.vault import ToolCall
+
+    base = dict(id="X1", category="D", message="when and where is dinner", answer_must_include=[["19:00"]])
+    calls = [ToolCall(name="search_notes", args={"query": "x"}), ToolCall(name="list_events", args={})]
+    expected = [{"name": "list_events", "args": {}}, {"name": "search_notes", "args": {}}]
+    strict = Task(**base, calls=expected)
+    loose = Task(**base, calls=expected, any_order=True)
+    assert score(strict, calls, "19:00")["checks"]["expected_calls"] is False
+    assert score(loose, calls, "19:00")["checks"]["expected_calls"] is True
+    # any order still needs every expected call
+    assert score(loose, calls[:1], "19:00")["checks"]["expected_calls"] is False

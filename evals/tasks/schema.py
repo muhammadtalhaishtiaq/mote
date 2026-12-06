@@ -42,6 +42,7 @@ class Task(BaseModel):
     answer_must_include: list[list[str]] = Field(default_factory=list)  # each inner list: any-of
     citations: list[str] = Field(default_factory=list)  # any-of source ids the answer must cite, e.g. ["n3"]
     cite_all: bool = False  # True: every id in `citations` must be cited (answers that combine sources)
+    any_order: bool = False  # True: expected calls may come in any order (e.g. two independent look-ups)
     answer_must_exclude: list[str] = Field(
         default_factory=list
     )  # e.g. an outdated value the answer must not give

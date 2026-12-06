@@ -132,6 +132,15 @@ using the same fields as the seed file and `"source": "human-written"`. Use only
   `no_made_up_sources` (every `[id]` cited must have been returned by a tool), all-of citations, and values the
   answer must not repeat (e.g. an outdated code). Summaries report `grounded`: the full pass rate on tasks that
   require a source.
+- Suite v0.7.1 fixes three grading flaws in those templates, found by reading the first model run's answers
+  (same questions, same data; only grading changed, so runs are re-graded, not rerun):
+  (1) "two sources" tasks required the two look-ups in a fixed order; they now accept any order (`any_order`);
+  (2) "newer note wins" and "not in the data" tasks failed any answer that mentioned the outdated code or the
+  near-miss locker code, even as "the older code was …" or "I only found the gym locker"; the answer must still
+  give the newer value or say it isn't there, and mentioning the other value is allowed (an answer that lists both
+  codes without choosing still passes by code; an LLM judge will check that later);
+  (3) "text <friend> the code" tasks name someone who is not in the contacts, so asking for the number is a fair
+  reply; these 2 tasks are marked disputed until the contact is added to their data.
 - A task whose answer key is found wrong or unfair is marked `disputed` with the reason, instead of being deleted:
   it still runs and its transcript is saved, but it is left out of every rate. Suite v0.6 disputes 9 BFCL v4 tasks.
 - When only the grading changes, `python -m evals.harness.rescore` grades a finished run's saved answers again
