@@ -1,7 +1,8 @@
 # Mote training data (step 3) — dataset card
 
-Status: **v1 in progress.** Scenarios, conversations and the leak check are built; the teacher rewrite and the
-final SFT file come next. Numbers marked "pending" are filled in when they exist.
+Status: **sft_v1 built (2026-12-06).** 3,000 conversations in `build/sft_v1.jsonl.gz` (SHA-256 of the uncompressed
+file `b3e2d3d0a04145fa7870d1499588686b579fe9edddf4b476f5ea6971d84280ee`; summary in `build/sft_v1_summary.json`).
+Preference (DPO) and RL data are not built yet.
 
 ## What it is for
 Supervised fine-tuning (SFT) of LFM3-1.7B into Mote v0.1, aimed at the weaknesses in
@@ -18,7 +19,17 @@ their own sections here.
 | Conversations | `trajectories.py` | System prompt + request, the tool calls a good assistant makes, the real results from the same simulated phone the exam uses, and a correct reference answer. Every reference is graded by Mote's scorer; a scenario that fails its own check is a bug and stops the build (0 of 3,000 failed). |
 | Leak check | `leak_check.py` → `build/leak_report.json` | Compared with all 364 dev tasks and the private final exam (counts and file hashes only). Dropped: same request word for word, ≥ 50% character 5-gram overlap of request + answer data, or an exam answer value with the same item. Result for v1: 0 of 3,000 dropped (an earlier draft had 14 near-copies of exam phrasings; those templates were rewritten). |
 | Teacher rewrite | `teacher.py` (GCP T4 VM) | Qwen3.5-9B (Apache 2.0) rewrites each reference answer in natural words, keeping every value and every `[id]`. Arithmetic-only replies are not rewritten. |
-| Assembly | `assemble.py` | Keeps a rewrite only if Mote's scorer still passes it **and** it cites exactly the same sources; otherwise the reference answer is used. Each row says which (`answer_source`). |
+| Assembly | `assemble.py` | Removes stock openers and sign-offs ("Hey!", "Let me know if you need anything else!"), then keeps a rewrite only if Mote's scorer still passes it **and** it cites exactly the same sources; otherwise the reference answer is used. Each row says which (`answer_source`). |
+| BigQuery | `to_bigquery.py`, `bigquery/sft_schema.json` | One row per conversation with analysis columns (family, weakness, answer source, tool calls) and the full conversation as JSON. |
+
+## Teacher run (raw output kept in `build/teacher_v1/`)
+- Model: `qwen3.5:9b` in Ollama (digest `56671c2a…`), temperature 0.8, a fixed seed per scenario, thinking off.
+- Where: Google Cloud Spot VM, 1× Tesla T4, 2026-12-06 20:53–21:49 UTC (0.93 h, estimated cost $0.21), code at
+  commit `4d18060`. 2,850 rewrites in 52 minutes (0.91 per second, 4 requests in parallel); 0 request errors.
+- Kept: **2,826 of 2,850 (99.2%)**. Rejected: 21 changed the sources (dropped or altered an `[id]`), 3 failed the
+  scorer. The 150 arithmetic replies and the 24 rejected ones use the reference answer.
+- Checks on the kept rewrites: 1 added a number not in the reference (a correct "3 days before"); 377 are word for
+  word the reference; 561 had a stock opener or sign-off, removed at assembly; median final answer 106 characters.
 
 ## Mix (share of 3,000)
 
@@ -36,7 +47,7 @@ their own sections here.
 | no_tool (answer directly) | 5% | W09 | "Work out 15 percent of 80." |
 
 ## Format
-One JSON object per line (`build/sft_v1.jsonl.gz`, pending): `id`, `family`, `weakness`, `answer_source`
+One JSON object per line (`build/sft_v1.jsonl.gz`): `id`, `family`, `weakness`, `answer_source`
 (`template` or `teacher:<model>`), `messages` (OpenAI-style chat with `tool_calls` and `tool` results) and `tools`
 (the nine tool schemas). At training time the messages are rendered with LFM3-1.7B's own chat template.
 
@@ -47,8 +58,8 @@ One JSON object per line (`build/sft_v1.jsonl.gz`, pending): `id`, `family`, `we
 - Exam material is never used: training templates are separate and the leak check runs on every build.
 
 ## Known limits
-- Template data has limited phrasing variety (about 650 distinct requests in 3,000 scenarios before the teacher
-  pass); the teacher only rewrites answers, not requests.
+- Template data has limited phrasing variety: 663 distinct requests in 3,000 scenarios; the teacher only rewrites
+  answers, not requests (2,944 distinct final answers).
 - Gains on the exam's generated tasks (same skills, different templates) are expected to be larger than on
   persona, human-written or BFCL tasks; results are always reported per source.
 - The lab benchmark panel (MMLU-Pro, HLE and others) is checked for overlap at step 5, when those sets are

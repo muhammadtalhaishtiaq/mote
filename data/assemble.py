@@ -27,8 +27,27 @@ ID = re.compile(r"\[([a-z]\d{1,3})\]")
 MAX_CHARS = 600
 
 
+# Stock openers and sign-offs the teacher adds ("Hey!", "Let me know if you need anything else!"). They carry
+# no information, and a fifth of rewrites had one, so Mote would learn to pad every reply. Removed before
+# checking.
+OPENER = re.compile(r"^(hey( there)?|hi( there)?|sure|of course|great question)[!,.]\s+", re.I)
+SIGNOFF = re.compile(
+    r"\s*(let me know[^.!?]*|feel free to[^.!?]*|hope (this|that) helps[^.!?]*"
+    r"|is there anything else[^.!?]*)[.!?]*\s*$",
+    re.I,
+)
+
+
+def tidy(text: str) -> str:
+    text = OPENER.sub("", text.strip())
+    for _ in range(2):
+        text = SIGNOFF.sub("", text).strip()
+    return text[:1].upper() + text[1:] if text else text
+
+
 def choose(s: dict, teacher: str | None) -> tuple[str, str, str]:
     """(answer, source, reason the teacher answer was rejected or '')."""
+    teacher = tidy(teacher) if teacher else teacher
     if not teacher:
         return s["reference"], "template", "no teacher answer"
     if len(teacher) > MAX_CHARS:

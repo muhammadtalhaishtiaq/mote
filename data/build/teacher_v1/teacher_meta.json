@@ -1,0 +1,8 @@
+{
+  "teacher": "qwen3.5:9b",
+  "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+  "scenarios": "data/build/scenarios_clean.jsonl.gz",
+  "planned": 2850,
+  "temperature": 0.8,
+  "seconds": 3118.0
+}

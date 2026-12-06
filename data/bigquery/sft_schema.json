@@ -1,0 +1,13 @@
+[
+  {"name": "id", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "dataset_version", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "family", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "weakness", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "answer_source", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "user_message", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "final_answer", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "tool_calls", "type": "STRING", "mode": "REPEATED"},
+  {"name": "n_tool_calls", "type": "INTEGER", "mode": "REQUIRED"},
+  {"name": "n_messages", "type": "INTEGER", "mode": "REQUIRED"},
+  {"name": "messages_json", "type": "STRING", "mode": "REQUIRED"}
+]

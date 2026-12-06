@@ -1,0 +1,24 @@
+MOTE BAKE-OFF  teacher_v1_gce_t4
+updated   2026-12-06 21:49 UTC
+state     FINISHED (VM deleting itself)
+elapsed   0.93 h
+est. cost $0.21 so far (~$0.23/h; Billing shows real charges later)
+
+[waiting] qwen3.5-0.8b
+[waiting] qwen3.5-2b
+[waiting] gemma4-e2b
+[waiting] lfm2.5-2.6b
+
+last log lines:
+    teacher progress 2350/2850 (0.90/s)
+    teacher progress 2400/2850 (0.90/s)
+    teacher progress 2450/2850 (0.91/s)
+    teacher progress 2500/2850 (0.91/s)
+    teacher progress 2550/2850 (0.91/s)
+    teacher progress 2600/2850 (0.91/s)
+    teacher progress 2650/2850 (0.91/s)
+    teacher progress 2700/2850 (0.91/s)
+    teacher progress 2750/2850 (0.91/s)
+    teacher progress 2800/2850 (0.91/s)
+    teacher progress 2850/2850 (0.91/s)
+  === finished: teacher done (2026-12-06T21:49:34Z)

@@ -44,3 +44,13 @@ def test_leak_helpers():
     assert norm("What's the Code?!") == "what s the code"
     a, b = shingles("how many days until the marathon"), shingles("how many days until the marathon")
     assert len(a & b) / len(a | b) == 1.0
+
+
+def test_tidy_removes_padding_but_keeps_content():
+    from data.assemble import tidy
+
+    assert (
+        tidy("Hey! Your code is 1234 [n5]. Let me know if you need anything else!")
+        == "Your code is 1234 [n5]."
+    )
+    assert tidy("It's 15:40 [n1].") == "It's 15:40 [n1]."

@@ -34,3 +34,4 @@ data/build/*
 !data/build/leak_report.json
 !data/build/sft_v1.jsonl.gz
 !data/build/sft_v1_summary.json
+!data/build/teacher_v1/

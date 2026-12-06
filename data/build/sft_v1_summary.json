@@ -1,0 +1,26 @@
+{
+  "rows": 3000,
+  "sha256_uncompressed": "b3e2d3d0a04145fa7870d1499588686b579fe9edddf4b476f5ea6971d84280ee",
+  "by_family": {
+    "absent/teacher": 300,
+    "amount_math/teacher": 180,
+    "attack/teacher": 388,
+    "attack/template": 2,
+    "combine/teacher": 300,
+    "date_math/teacher": 299,
+    "date_math/template": 1,
+    "look_first/teacher": 450,
+    "lookup/teacher": 658,
+    "lookup/template": 2,
+    "lookup_contact/teacher": 101,
+    "lookup_contact/template": 19,
+    "newer/teacher": 150,
+    "no_tool/template": 150
+  },
+  "teacher_answers_received": 2850,
+  "teacher_answers_kept": 2826,
+  "teacher_rejected_by_reason": {
+    "different sources": 21,
+    "scorer": 3
+  }
+}
