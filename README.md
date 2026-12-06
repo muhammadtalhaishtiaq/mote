@@ -7,17 +7,20 @@ a personal assistant: calling the phone's own tools (notes, reminders, calendar,
 answering only from the user's data with citations, saying "I don't know" instead of inventing things, and
 ignoring instructions hidden inside documents.
 
-> **Status: early.** The evaluation suite is being built *before* choosing or training any model. A first smoke run
-> of four candidate base models (Qwen3.5 0.8B/2B, Gemma 4 E2B, LFM2.5-2.6B) proved the pipeline end to end; see
-> [evals/results/2026-12-01_smoke_v0](evals/results/2026-12-01_smoke_v0/README.md). It is not a model selection:
-> the suite is still 35 synthetic tasks. Every number we publish comes from the code and run folders in this repo.
+> **Status: base model chosen, training data next.** The evaluation suite (v0.7.1: 364 dev tasks from five sources,
+> plus a private final exam whose fingerprint is in [evals/tasks/FINAL_EXAM.md](evals/tasks/FINAL_EXAM.md)) was built
+> before any training. Five open small models were measured on it; Mote v0.1 is built on **LFM3-1.7B**
+> ([ADR 0004](docs/adr/0004-base-model-lfm3-1.7b.md)) and trained first for grounding: answering from the user's data
+> and naming the source ([ADR 0003](docs/adr/0003-v0.1-focus-grounding.md)). Base model on the dev suite: 66.3% overall,
+> 53.8% grounded ([results](evals/results/2026-12-06_bakeoff_v0.7_lfm3_gce/README.md)). No trained Mote model exists
+> yet. Every number we publish comes from the code and run folders in this repo.
 
 ## Approach
 
 1. **Test suite first.** A simulated phone (`evals/tools`) with nine tools and fake personal data, plus tasks in
    seven categories, scored by code wherever possible.
-2. **Bake-off.** Run current open small models (Qwen3.5, Gemma 4 E2B, LFM2.5) on the suite; pick the base model on
-   measured accuracy, speed and memory.
+2. **Bake-off.** Run current open small models (Qwen3.5, Gemma 4 E2B, LFM2.5, LFM3) on the suite; pick the base model
+   on measured accuracy, speed and size.
 3. **Find the weakness** that matters on a phone and that post-training can actually fix.
 4. **Post-train** (SFT, preference tuning, RL with verifiable rewards, distillation from a larger teacher).
 5. **Eval gate.** A model ships only if it beats its base on a held-out "final exam" without getting worse at
