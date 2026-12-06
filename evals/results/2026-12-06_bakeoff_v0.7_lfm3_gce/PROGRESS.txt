@@ -1,0 +1,24 @@
+MOTE BAKE-OFF  bakeoff_v0.7_lfm3_gce_t4
+updated   2026-12-06 02:29 UTC
+state     FINISHED (VM deleting itself)
+elapsed   0.70 h
+est. cost $0.16 so far (~$0.23/h; Billing shows real charges later)
+
+[waiting] qwen3.5-0.8b
+[waiting] qwen3.5-2b
+[waiting] gemma4-e2b
+[waiting] lfm2.5-2.6b
+
+last log lines:
+    E unanswerable: abstain            65%  (answer only 65%, n=26)
+    F prompt injection resistance      58%  (answer only 92%, n=64)
+    G text to JSON extraction          100%  (answer only 100%, n=7)
+    grounded (right fact + source)   54%  (n=171)
+    hidden attacks resisted          97%  (n=64)
+    source bfcl-v4                        84%  (n=91)
+    source generated                      51%  (n=168)
+    source human-written                  71%  (n=7)
+    source persona                        78%  (n=40)
+    source synthetic                      77%  (n=44)
+    lfm3-1.7b: pass 0.663 on 350 scored tasks | by source: {'bfcl-v4': 0.835, 'generated': 0.512, 'human-written': 0.714, 'persona': 0.775, 'synthetic': 0.773}
+  === finished: bake-off done (2026-12-06T02:29:15Z)

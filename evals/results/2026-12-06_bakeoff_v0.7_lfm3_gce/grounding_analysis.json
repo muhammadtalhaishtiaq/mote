@@ -1,0 +1,17 @@
+{
+  "lfm3-1.7b": {
+    "grounded_n": 171,
+    "grounded_pass_rate": 0.538,
+    "labels": {
+      "pass": 92,
+      "did not look it up": 2,
+      "looked, date maths wrong": 3,
+      "looked, fact wrong/missing": 13,
+      "fact right, source not named": 60,
+      "other": 1
+    },
+    "bracket_citations": 43,
+    "made_up_citations": 0,
+    "made_up_examples": []
+  }
+}

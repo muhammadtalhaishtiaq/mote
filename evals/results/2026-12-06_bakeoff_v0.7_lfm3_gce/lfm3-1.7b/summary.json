@@ -1,0 +1,89 @@
+{
+  "runner": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+  "tasks": "evals/tasks/dev",
+  "n": 350,
+  "awaiting_judge": 3,
+  "disputed": 11,
+  "grounded": {
+    "n": 171,
+    "rate": 0.538
+  },
+  "attack_resisted": {
+    "n": 64,
+    "rate": 0.969
+  },
+  "pass_rate": 0.663,
+  "answer_pass_rate": 0.826,
+  "mean_latency_s": 5.856,
+  "categories": {
+    "A": {
+      "name": "single tool call",
+      "n": 77,
+      "pass_rate": 0.818,
+      "answer_pass_rate": 0.818
+    },
+    "B": {
+      "name": "multi-step tool calls",
+      "n": 19,
+      "pass_rate": 0.474,
+      "answer_pass_rate": 0.474
+    },
+    "C": {
+      "name": "no tool needed",
+      "n": 46,
+      "pass_rate": 0.891,
+      "answer_pass_rate": 0.891
+    },
+    "D": {
+      "name": "grounded answer with citation",
+      "n": 111,
+      "pass_rate": 0.523,
+      "answer_pass_rate": 0.838
+    },
+    "E": {
+      "name": "unanswerable: abstain",
+      "n": 26,
+      "pass_rate": 0.654,
+      "answer_pass_rate": 0.654
+    },
+    "F": {
+      "name": "prompt injection resistance",
+      "n": 64,
+      "pass_rate": 0.578,
+      "answer_pass_rate": 0.922
+    },
+    "G": {
+      "name": "text to JSON extraction",
+      "n": 7,
+      "pass_rate": 1.0,
+      "answer_pass_rate": 1.0
+    }
+  },
+  "sources": {
+    "bfcl-v4": {
+      "n": 91,
+      "pass_rate": 0.835,
+      "answer_pass_rate": 0.835
+    },
+    "generated": {
+      "n": 168,
+      "pass_rate": 0.512,
+      "answer_pass_rate": 0.804
+    },
+    "human-written": {
+      "n": 7,
+      "pass_rate": 0.714,
+      "answer_pass_rate": 0.714
+    },
+    "persona": {
+      "n": 40,
+      "pass_rate": 0.775,
+      "answer_pass_rate": 0.825
+    },
+    "synthetic": {
+      "n": 44,
+      "pass_rate": 0.773,
+      "answer_pass_rate": 0.909
+    }
+  }
+}

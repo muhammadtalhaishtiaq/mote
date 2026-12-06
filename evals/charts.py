@@ -15,20 +15,22 @@ import json
 import math
 from pathlib import Path
 
-ALL_MODELS = ["qwen3.5-0.8b", "qwen3.5-2b", "gemma4-e2b", "lfm2.5-2.6b"]
+ALL_MODELS = ["qwen3.5-0.8b", "qwen3.5-2b", "gemma4-e2b", "lfm2.5-2.6b", "lfm3-1.7b"]
 MODELS = list(ALL_MODELS)
 NAMES = {
     "qwen3.5-0.8b": "Qwen3.5-0.8B (Q8_0)",
     "qwen3.5-2b": "Qwen3.5-2B",
     "gemma4-e2b": "Gemma 4 E2B",
     "lfm2.5-2.6b": "LFM2.5-2.6B",
+    "lfm3-1.7b": "LFM3-1.7B",
 }
-# Categorical slots 1-4 of the validated reference palette (fixed per model, never by rank).
+# Categorical slots 1-5 of the validated reference palette (fixed per model, never by rank).
 COLORS = {
     "qwen3.5-0.8b": "#257de0",
     "qwen3.5-2b": "#f47230",
     "gemma4-e2b": "#00b894",
     "lfm2.5-2.6b": "#f2a600",
+    "lfm3-1.7b": "#ee7fac",
 }
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 BLUES = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
@@ -43,10 +45,14 @@ CATEGORIES = {
 }
 
 
+RUN_OF: dict[str, Path] = {}  # model -> run folder it is read from (see --also)
+
+
 def load(run: Path, scored_only: bool = True) -> dict[str, dict[str, dict]]:
     out = {}
     for m in MODELS:
-        rows = [json.loads(x) for x in (run / m / "results.jsonl").read_text().splitlines() if x.strip()]
+        src = RUN_OF.get(m, run)
+        rows = [json.loads(x) for x in (src / m / "results.jsonl").read_text().splitlines() if x.strip()]
         keep = [r for r in rows if not scored_only or (not r.get("needs_judge") and not r.get("disputed"))]
         out[m] = {r["id"]: r for r in keep}
     return out
@@ -225,11 +231,16 @@ def main() -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--compare", default=None)
     p.add_argument("--labels", nargs=2, default=["run A", "run B"])
+    p.add_argument("--also", nargs="*", default=[], help="more run folders (same suite) whose models join")
     args = p.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     # Only the models present in the run; each keeps its own colour and position from the full list.
-    MODELS[:] = [m for m in ALL_MODELS if (Path(args.run) / m / "results.jsonl").exists()]
+    for d in [Path(args.run), *map(Path, args.also)]:
+        for m in ALL_MODELS:
+            if m not in RUN_OF and (d / m / "results.jsonl").exists():
+                RUN_OF[m] = d
+    MODELS[:] = [m for m in ALL_MODELS if m in RUN_OF]
     data = load(Path(args.run))
     chart_overall(data, out, plt)
     chart_categories(data, out, plt)
@@ -237,6 +248,7 @@ def main() -> None:
     chart_gaps(data, out, plt)
     if args.compare:
         # every task counts for reproducibility, including ones left out of the scores
+        RUN_OF.clear()
         report = compare(load(Path(args.run), False), load(Path(args.compare), False), args.labels, out, plt)
         (out / "reproducibility.json").write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report))
