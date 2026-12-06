@@ -1,0 +1,41 @@
+{
+  "scenarios_in": 3000,
+  "kept": 3000,
+  "dropped": {
+    "same_request": 0,
+    "similar": 0,
+    "same_value_same_item": 0
+  },
+  "threshold_jaccard_5gram": 0.5,
+  "compared_against": {
+    "evals/tasks/dev/bfcl_live_v4.jsonl": {
+      "tasks": 100,
+      "sha256": "9faed10f1ad3e017abfd91a277ab007bec7a42700d71bf511d0b270263cfafe4"
+    },
+    "evals/tasks/dev/generated_v1.jsonl": {
+      "tasks": 170,
+      "sha256": "1993733e55998f33d3519cfc907d08e365eab8f8ebd4cd1631c72c504c901a34"
+    },
+    "evals/tasks/dev/human_talha_v0.jsonl": {
+      "tasks": 10,
+      "sha256": "d01a7ec444b46033f7beefb6ec9158e691c3e4b1a03066fb0dd1fd9ed0cacb7e"
+    },
+    "evals/tasks/dev/persona_v0.jsonl": {
+      "tasks": 40,
+      "sha256": "daf33714df5854bfe8efc988bfa653593bd61b9560d233dedb91e97e1ba74a55"
+    },
+    "evals/tasks/dev/seed_v0_2.jsonl": {
+      "tasks": 44,
+      "sha256": "3612c0544ea776d10851a44790db6eb18bcc9b681392ab0fd66329f0babf09ab"
+    },
+    "evals/tasks/final/generated_final_v1.1.jsonl": {
+      "tasks": 118,
+      "sha256": "40489d8a822ca03588d07e0888839ba7f3e01f8f7de901f4c5058adddf0c69c1"
+    },
+    "evals/tasks/final/generated_final_v1.jsonl": {
+      "tasks": 118,
+      "sha256": "72cd5eb74eae6388178f791ba80a76b7ff532e3466184a05136caeeb674e5a08"
+    }
+  },
+  "final_exam_included": true
+}

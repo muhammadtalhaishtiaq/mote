@@ -26,3 +26,11 @@ runs/
 *.safetensors
 *.bin
 data/raw/
+
+# Training data build outputs that are versioned on purpose (small, reproducible from code + seed)
+!data/build/
+data/build/*
+!data/build/scenarios_clean.jsonl.gz
+!data/build/leak_report.json
+!data/build/sft_v1.jsonl.gz
+!data/build/sft_v1_summary.json
