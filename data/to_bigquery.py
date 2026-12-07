@@ -2,7 +2,8 @@
 
     python3 data/to_bigquery.py data/build/sft_v1.jsonl.gz /tmp/sft_v1_bq.jsonl
     bq mk --dataset --location=US llm-train-e2e:mote
-    bq load --source_format=NEWLINE_DELIMITED_JSON mote.sft_v1 /tmp/sft_v1_bq.jsonl data/bigquery/sft_schema.json
+    bq load --source_format=NEWLINE_DELIMITED_JSON mote.sft_v1 /tmp/sft_v1_bq.jsonl \
+        data/bigquery/sft_schema.json
 
 One row per training conversation: the labels used for analysis as columns, the full conversation as a JSON
 string (`messages_json`) so nothing is lost. Schema: data/bigquery/sft_schema.json.

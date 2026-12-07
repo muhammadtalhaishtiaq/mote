@@ -19,13 +19,20 @@ dev = [
 charts = [
     "matplotlib>=3.8",
 ]
+# Training runs on a GPU machine (Colab, Kaggle, GCP); not needed for evals or CI.
+train = [
+    "torch>=2.6",
+    "transformers>=4.55",
+    "peft>=0.13",
+    "accelerate>=1.0",
+]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["evals", "baselines", "data"]
+packages = ["evals", "baselines", "data", "training"]
 
 [tool.ruff]
 line-length = 110
