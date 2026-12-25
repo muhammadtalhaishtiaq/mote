@@ -156,7 +156,9 @@ def main() -> None:
     (out / "mask_example.txt").write_text(show_mask(tok, train[0]))
     print("mask example (learned text in [[ ]]):\n" + show_mask(tok, train[0], 1200))
 
-    bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    # Native bfloat16 needs compute capability 8.0+ (A100, L4, ...). A T4 (7.5) reports bf16 as
+    # "supported" but only emulates it, which is slow there, so it uses float16.
+    bf16 = torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8
     dtype = torch.bfloat16 if bf16 else torch.float16
     model = AutoModelForCausalLM.from_pretrained(
         a.model, trust_remote_code=True, dtype=dtype, device_map="auto"
@@ -190,7 +192,7 @@ def main() -> None:
         num_train_epochs=a.epochs,
         max_steps=a.max_steps,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.05,
+        warmup_steps=0.05,  # below 1 = a fraction of the total steps (transformers 5.x)
         logging_steps=5,
         eval_strategy="steps",
         eval_steps=25,
@@ -210,6 +212,11 @@ def main() -> None:
     log = trainer.state.log_history
     model.save_pretrained(out / "adapter")
 
+    # Back to inference: no dropout (greedy answers must be repeatable), cache on, then the same check.
+    model.eval()
+    model.gradient_checkpointing_disable()
+    model.config.use_cache = True
+    check_generation(model, tok)
     after = run_eval(HFRunner(model, tok, "sft"), tasks, out, "after") if tasks else {}
     metrics = {
         "model": a.model,
