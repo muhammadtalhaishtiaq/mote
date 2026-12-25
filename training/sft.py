@@ -56,6 +56,28 @@ def eval_tasks(n: int, seed: int) -> dict[str, list]:
     return {"heldout": rng.sample(held, min(n, len(held))), "dev": rng.sample(dev, min(n, len(dev)))}
 
 
+def check_generation(model, tok) -> None:
+    """Stop early if token-by-token generation is broken (e.g. a KV-cache API mismatch).
+
+    The Dec 25 smoke run on transformers 5.27 wrote a correct first token and garbage after it, so every
+    exam answer came back empty and the baseline read 0%. One greedy call on a fixed prompt catches that.
+    """
+    from evals.tools.vault import SYSTEM_PROMPT, TOOL_SPECS
+
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": "When is Kofi's birthday?"},
+    ]
+    turn = HFRunner(model, tok, "check", max_new_tokens=64).generate(messages, TOOL_SPECS)
+    names = {t["function"]["name"] for t in TOOL_SPECS}
+    if not turn.tool_calls or turn.tool_calls[0]["name"] not in names:
+        raise SystemExit(
+            f"generation check failed: expected a tool call, got content={turn.content!r} "
+            f"calls={turn.tool_calls}. Check the transformers version (pyproject 'train' group)."
+        )
+    print(f"generation check ok: {turn.tool_calls[0]['name']}({turn.tool_calls[0]['arguments']})", flush=True)
+
+
 def run_eval(runner: HFRunner, tasks: dict[str, list], out: Path, tag: str) -> dict:
     scores = {}
     for name, ts in tasks.items():
@@ -137,9 +159,11 @@ def main() -> None:
     bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     dtype = torch.bfloat16 if bf16 else torch.float16
     model = AutoModelForCausalLM.from_pretrained(
-        a.model, trust_remote_code=True, torch_dtype=dtype, device_map="auto"
+        a.model, trust_remote_code=True, dtype=dtype, device_map="auto"
     )
     gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+
+    check_generation(model, tok)
 
     tasks = eval_tasks(a.eval_n, a.seed) if a.eval_n else {}
     before = run_eval(HFRunner(model, tok, "base"), tasks, out, "before") if tasks else {}

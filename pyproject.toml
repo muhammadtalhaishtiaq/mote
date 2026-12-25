@@ -22,7 +22,8 @@ charts = [
 # Training runs on a GPU machine (Colab, Kaggle, GCP); not needed for evals or CI.
 train = [
     "torch>=2.6",
-    "transformers>=4.55",
+    # LFM3's Hub code needs >=5.15 and breaks the KV cache from 5.24 (argument renamed); see training/README.md
+    "transformers>=5.15,<5.24",
     "peft>=0.13",
     "accelerate>=1.0",
 ]
