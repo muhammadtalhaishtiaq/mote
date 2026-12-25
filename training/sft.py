@@ -20,6 +20,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import platform
 import random
 import time
@@ -89,6 +90,11 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--eval-n", type=int, default=0, help="tasks per eval set, before and after (0 = skip)")
     a = p.parse_args()
+
+    # transformers 5.x swaps some layers for downloaded "Hub kernels" by default. On Colab
+    # (Dec 2026) the mamba-ssm conv kernel no longer matches LFM3's layer and loading fails,
+    # so use the plain PyTorch layers. Must be set before transformers is imported.
+    os.environ.setdefault("USE_HUB_KERNELS", "0")
 
     import peft
     import torch
@@ -189,6 +195,7 @@ def main() -> None:
         "rows": {"train": len(train), "val": len(val), "skipped": skipped},
         "tokens": {"median": lengths[len(lengths) // 2], "max": lengths[-1]},
         "lora": {"trainable": trainable, "total": total},
+        "hub_kernels": os.environ.get("USE_HUB_KERNELS"),
         "versions": {
             "torch": torch.__version__,
             "transformers": transformers.__version__,
