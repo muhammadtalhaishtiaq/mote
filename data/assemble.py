@@ -36,8 +36,9 @@ SIGNOFF = re.compile(
     r"|is there anything else[^.!?]*)[.!?]*\s*$",
     re.I,
 )
-# v1.1 (2026-12-25): the smoke-trained model copied filler endings ("Hope you have a great trip!", "That's all I
-# have for you!", "I'll make sure to remind you then."). Only a whole last sentence without a source id is removed.
+# v1.1 (2026-12-25): the smoke-trained model copied filler endings ("Hope you have a great trip!",
+# "That's all I have for you!", "I'll make sure to remind you then."). Only a whole last sentence without a
+# source id is removed.
 FILLER = re.compile(
     r"(?:^|(?<=[.!?]))\s*(hope you[^.!?\[]*|have an? (great|safe|wonderful|good|nice|fun|lovely)[^.!?\[]*"
     r"|enjoy (your|the)[^.!?\[]*|that'?s all i have[^.!?\[]*|that gives you plenty of time[^.!?\[]*"
@@ -105,7 +106,8 @@ def main() -> None:
         "teacher_answers_kept": sum(v for k, v in stats.items() if k[1] == "teacher"),
         "teacher_rejected_by_reason": dict(reasons),
     }
-    out.with_name(out.name.removesuffix(".gz").removesuffix(".jsonl") + "_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    stem = out.name.removesuffix(".gz").removesuffix(".jsonl")
+    out.with_name(stem + "_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 
 
