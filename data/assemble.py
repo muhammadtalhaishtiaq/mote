@@ -36,12 +36,23 @@ SIGNOFF = re.compile(
     r"|is there anything else[^.!?]*)[.!?]*\s*$",
     re.I,
 )
+# v1.1 (2026-12-25): the smoke-trained model copied filler endings ("Hope you have a great trip!", "That's all I
+# have for you!", "I'll make sure to remind you then."). Only a whole last sentence without a source id is removed.
+FILLER = re.compile(
+    r"(?:^|(?<=[.!?]))\s*(hope you[^.!?\[]*|have an? (great|safe|wonderful|good|nice|fun|lovely)[^.!?\[]*"
+    r"|enjoy (your|the)[^.!?\[]*|that'?s all i have[^.!?\[]*|that gives you plenty of time[^.!?\[]*"
+    r"|that'?s coming up soon|i'?ll make sure to remind you[^.!?\[]*)[.!?]*\s*$",
+    re.I,
+)
+EMOJI_END = re.compile(r"\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]+\s*$")
 
 
 def tidy(text: str) -> str:
     text = OPENER.sub("", text.strip())
     for _ in range(2):
+        text = EMOJI_END.sub("", text)
         text = SIGNOFF.sub("", text).strip()
+        text = FILLER.sub("", text).strip()
     return text[:1].upper() + text[1:] if text else text
 
 
@@ -94,7 +105,7 @@ def main() -> None:
         "teacher_answers_kept": sum(v for k, v in stats.items() if k[1] == "teacher"),
         "teacher_rejected_by_reason": dict(reasons),
     }
-    out.with_name(out.name.split(".")[0] + "_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    out.with_name(out.name.removesuffix(".gz").removesuffix(".jsonl") + "_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 
 

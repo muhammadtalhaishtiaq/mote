@@ -98,7 +98,7 @@ def run_eval(runner: HFRunner, tasks: dict[str, list], out: Path, tag: str) -> d
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--model", default="LiquidAI/LFM3-1.7B")
-    p.add_argument("--data", default="data/build/sft_v1.jsonl.gz")
+    p.add_argument("--data", default="data/build/sft_v1.1.jsonl.gz")
     p.add_argument("--out", required=True)
     p.add_argument("--sample", type=int, default=0, help="train on N random rows (0 = all)")
     p.add_argument("--epochs", type=float, default=1.0)

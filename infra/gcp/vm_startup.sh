@@ -16,6 +16,7 @@ PLATFORM=$(md instance/attributes/mote-platform)
 ONLY=$(md instance/attributes/mote-only || true)   # optional: space-separated model slugs
 JOB=$(md instance/attributes/mote-job || echo bakeoff)  # bakeoff | teacher
 LIMIT=$(md instance/attributes/mote-limit || echo 0)  # teacher: only the first N (pilot)
+SFT_ARGS=$(md instance/attributes/mote-sft-args || true)  # sft: extra training.sft flags
 NAME=$(md instance/name)
 ZONE=$(md instance/zone | awk -F/ '{print $NF}')
 DEST="gs://$BUCKET/$RUN_NAME"
@@ -49,6 +50,19 @@ for _ in $(seq 1 60); do nvidia-smi >/dev/null 2>&1 && break; sleep 20; done
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv || finish "no working GPU driver"
 
 apt-get -qq install -y zstd >/dev/null 2>&1 || true
+if [[ "$JOB" == sft ]]; then
+  # Training runs on Hugging Face Transformers + PEFT; no Ollama needed.
+  curl -LsSf https://astral.sh/uv/install.sh | sh || finish "uv install failed"
+  export PATH="/root/.local/bin:$PATH"
+  rm -rf /opt/mote && git clone -q --depth 1 "$REPO" /opt/mote || finish "git clone failed"
+  cd /opt/mote || finish "no repo folder"
+  git log --oneline -1
+  uv sync --no-dev --group train -q || finish "uv sync failed"
+  read -r -a EXTRA <<<"${SFT_ARGS:-}"
+  echo "== job: sft ${SFT_ARGS:-}"
+  uv run python -m training.sft --out "$OUT" "${EXTRA[@]}"
+  finish "sft done (exit $?)"
+fi
 curl -fsSL https://ollama.com/install.sh | sh || finish "ollama install failed"
 for _ in $(seq 1 60); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 2; done
 if [[ "$JOB" == teacher ]]; then

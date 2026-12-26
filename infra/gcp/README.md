@@ -60,3 +60,14 @@ bash infra/gcp/bakeoff_vm.sh stop                                      # VM, if 
 gcloud storage rm -r gs://llm-train-e2e-mote-runs                      # results bucket
 gcloud iam service-accounts delete mote-runner@llm-train-e2e.iam.gserviceaccount.com
 ```
+
+## Training job (step 4)
+
+`JOB=sft` runs `python -m training.sft` on the VM instead of a bake-off (no Ollama; installs the `train` group).
+Results (metrics.json, before/after exam answers, the LoRA adapter) sync to the bucket like a bake-off.
+
+    GPU=l4 bash infra/gcp/bakeoff_vm.sh check
+    GPU=l4 JOB=sft SFT_ARGS="--epochs 2 --eval-n 100" bash infra/gcp/bakeoff_vm.sh start
+
+A Spot preemption restarts training from the beginning (no checkpoints are kept in v0.1).
+

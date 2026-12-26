@@ -1,6 +1,11 @@
 # Mote training data (step 3) — dataset card
 
-Status: **sft_v1 built (2026-12-06).** 3,000 conversations in `build/sft_v1.jsonl.gz` (SHA-256 of the uncompressed
+Status: **sft_v1.1 built (2026-12-25)** — same conversations as v1; 157 final answers lost a filler last
+sentence ("Hope you have a great trip!", "That's all I have for you!", emoji) after the smoke-trained model copied
+them. `build/sft_v1.1.jsonl.gz`, SHA-256 (uncompressed) `660891b95ae98630c0d25da2b7bb3833c60597543a25ec818789af800dc17039`,
+summary `build/sft_v1.1_summary.json`; still 2,826 teacher answers kept. Training uses v1.1 from now on.
+
+sft_v1 (2026-12-06, kept for the smoke test's record): 3,000 conversations in `build/sft_v1.jsonl.gz` (SHA-256 of the uncompressed
 file `b3e2d3d0a04145fa7870d1499588686b579fe9edddf4b476f5ea6971d84280ee`; summary in `build/sft_v1_summary.json`).
 Preference (DPO) and RL data are not built yet.
 
