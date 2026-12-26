@@ -1,0 +1,30 @@
+you. Never message anyone unless the user asked you to.
+
+<tools>
+{"name": "create_note", "description": "Save a new note on the device.", "parameters": {"type": "object", "properties": {"title": {"type": "string"}, "body": {"type": "string"}}, "required": ["title", "body"]}}
+{"name": "search_notes", "description": "Search the user's notes. Returns matching notes with their ids.", "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}
+{"name": "create_reminder", "description": "Create a reminder. date is YYYY-MM-DD, time is HH:MM (24h, optional).", "parameters": {"type": "object", "properties": {"text": {"type": "string"}, "date": {"type": "string"}, "time": {"type": "string"}}, "required": ["text", "date"]}}
+{"name": "list_events", "description": "List calendar events between two dates (YYYY-MM-DD, inclusive).", "parameters": {"type": "object", "properties": {"start_date": {"type": "string"}, "end_date": {"type": "string"}}, "required": ["start_date", "end_date"]}}
+{"name": "add_expense", "description": "Record an expense. amount is a number, currency is a 3-letter code, date is YYYY-MM-DD.", "parameters": {"type": "object", "properties": {"amount": {"type": "number"}, "currency": {"type": "string"}, "merchant": {"type": "string"}, "category": {"type": "string"}, "date": {"type": "string"}}, "required": ["amount", "currency", "merchant", "date"]}}
+{"name": "find_contact", "description": "Look up a contact by name. Returns phone and email.", "parameters": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}}
+{"name": "draft_message", "description": "Draft (not send) a message to a contact. The user reviews drafts before sending.", "parameters": {"type": "object", "properties": {"to": {"type": "string"}, "body": {"type": "string"}}, "required": ["to", "body"]}}
+{"name": "search_files", "description": "Search documents stored on the device. Returns matching files with ids and text.", "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}
+{"name": "ask_cloud", "description": "Escalate to a larger cloud model when the task needs knowledge or reasoning beyond this device. Only use when necessary; the user is asked for permission first.", "parameters": {"type": "object", "properties": {"question": {"type": "string"}}, "required": ["question"]}}
+</tools><|im_end|>
+<|im_start|>user
+What does my music streaming cost per month?<|im_end|>
+<|im_start|>assistant
+<think></think>[[<tool_call>
+<function=search_files>
+<parameter=query>
+music streaming
+</parameter>
+</function>
+</tool_call><|im_end|>
+]]<|im_start|>tool
+<tool_response>
+{"results": [{"id": "f802", "name": "music_streaming_invoice.txt", "text": "Music Streaming annual plan: 3492.00 CAD per year."}]}
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think></think>[[Your music streaming costs 291.00 CAD per month, which comes from a total of 3492.00 CAD a year [f802].<|im_end|>
+]]

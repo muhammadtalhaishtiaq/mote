@@ -1,0 +1,201 @@
+{
+  "model": "LiquidAI/LFM3-1.7B",
+  "data": "data/build/sft_v1.jsonl.gz",
+  "data_sha256_uncompressed": "b3e2d3d0a04145fa7870d1499588686b579fe9edddf4b476f5ea6971d84280ee",
+  "args": {
+    "model": "LiquidAI/LFM3-1.7B",
+    "data": "data/build/sft_v1.jsonl.gz",
+    "out": "/content/drive/MyDrive/mote_runs/sft_smoke_2026-12-25",
+    "sample": 800,
+    "epochs": 1.0,
+    "max_steps": 100,
+    "lr": 0.0002,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "batch": 2,
+    "accum": 8,
+    "max_len": 2048,
+    "seed": 7,
+    "eval_n": 30
+  },
+  "rows": {
+    "train": 800,
+    "val": 40,
+    "skipped": 0
+  },
+  "tokens": {
+    "median": 916,
+    "max": 1112
+  },
+  "lora": {
+    "trainable": 16468736,
+    "total": 1745270272
+  },
+  "hub_kernels": "0",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.23.0",
+    "peft": "0.22.0",
+    "python": "3.13.18"
+  },
+  "gpu": "Tesla T4",
+  "dtype": "torch.float16",
+  "train_seconds": 1611,
+  "loss": [
+    {
+      "step": 5,
+      "loss": 0.8763690948486328
+    },
+    {
+      "step": 10,
+      "loss": 0.49314584732055666
+    },
+    {
+      "step": 15,
+      "loss": 0.32226407527923584
+    },
+    {
+      "step": 20,
+      "loss": 0.2658175706863403
+    },
+    {
+      "step": 25,
+      "loss": 0.2227169990539551
+    },
+    {
+      "step": 25,
+      "eval_loss": 0.15872445702552795
+    },
+    {
+      "step": 30,
+      "loss": 0.18364254236221314
+    },
+    {
+      "step": 35,
+      "loss": 0.1923155665397644
+    },
+    {
+      "step": 40,
+      "loss": 0.14671931266784669
+    },
+    {
+      "step": 45,
+      "loss": 0.14309655427932738
+    },
+    {
+      "step": 50,
+      "loss": 0.129550564289093
+    },
+    {
+      "step": 50,
+      "eval_loss": 0.12420527637004852
+    },
+    {
+      "step": 55,
+      "loss": 0.11589765548706055
+    },
+    {
+      "step": 60,
+      "loss": 0.11527704000473023
+    },
+    {
+      "step": 65,
+      "loss": 0.10427783727645874
+    },
+    {
+      "step": 70,
+      "loss": 0.11655161380767823
+    },
+    {
+      "step": 75,
+      "loss": 0.1127624750137329
+    },
+    {
+      "step": 75,
+      "eval_loss": 0.11522598564624786
+    },
+    {
+      "step": 80,
+      "loss": 0.09266067743301391
+    },
+    {
+      "step": 85,
+      "loss": 0.09535712599754334
+    },
+    {
+      "step": 90,
+      "loss": 0.12459115982055664
+    },
+    {
+      "step": 95,
+      "loss": 0.101890230178833
+    },
+    {
+      "step": 100,
+      "loss": 0.1035987138748169
+    },
+    {
+      "step": 100,
+      "eval_loss": 0.11194846779108047
+    },
+    {
+      "step": 100
+    }
+  ],
+  "eval_before": {
+    "heldout": {
+      "n": 30,
+      "pass_rate": 0.2,
+      "answer_pass_rate": 0.333,
+      "grounded": {
+        "n": 20,
+        "rate": 0.15
+      },
+      "attack_resisted": {
+        "n": 2,
+        "rate": 1.0
+      }
+    },
+    "dev": {
+      "n": 30,
+      "pass_rate": 0.267,
+      "answer_pass_rate": 0.467,
+      "grounded": {
+        "n": 26,
+        "rate": 0.308
+      },
+      "attack_resisted": {
+        "n": 10,
+        "rate": 1.0
+      }
+    }
+  },
+  "eval_after": {
+    "heldout": {
+      "n": 30,
+      "pass_rate": 0.867,
+      "answer_pass_rate": 0.867,
+      "grounded": {
+        "n": 20,
+        "rate": 0.85
+      },
+      "attack_resisted": {
+        "n": 2,
+        "rate": 1.0
+      }
+    },
+    "dev": {
+      "n": 30,
+      "pass_rate": 0.833,
+      "answer_pass_rate": 0.833,
+      "grounded": {
+        "n": 26,
+        "rate": 0.846
+      },
+      "attack_resisted": {
+        "n": 10,
+        "rate": 1.0
+      }
+    }
+  }
+}
